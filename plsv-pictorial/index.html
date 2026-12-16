@@ -3,1117 +3,1020 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Balap Jukung Matematika PLSV</title>
+    <title>Timbangan Persamaan Linear Satu Variabel</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Titan+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --font-sans: 'Plus Jakarta Sans', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
-            --font-display: 'Titan One', sans-serif;
         }
 
         body {
             font-family: var(--font-sans);
-            background: linear-gradient(170deg, #0ea5e9 0%, #38bdf8 35%, #bae6fd 75%, #e0f2fe 100%);
-            background-attachment: fixed;
+            background-color: #f0f4f8;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+                radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             color: #0f172a;
             overflow-x: hidden;
-            user-select: none;
-            -webkit-user-select: none;
         }
 
         .font-math {
             font-family: var(--font-mono);
         }
 
-        /* Judul Game Bergaya Arcade Modern */
-        .game-title {
-            font-family: var(--font-display);
-            letter-spacing: 2px;
-            color: #ffffff;
-            -webkit-text-stroke: 2px #0369a1;
-            text-shadow:
-                0 3px 0 #0369a1,
-                0 6px 0 #0c4a6e,
-                0 12px 24px rgba(12, 74, 110, 0.35);
-            animation: titleFloat 2.6s ease-in-out infinite;
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
         }
 
-        .game-subtitle-pill {
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
-            box-shadow: 0 4px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.35);
+        /* Beban (Weights) */
+        .weight {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
         }
 
-        @keyframes titleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
+        .weight:hover {
+            transform: translateY(-2px) scale(1.06);
         }
 
-        /* Kartu Glassmorphism */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1.5px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 0 14px 34px -6px rgba(12, 74, 110, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+        .weight:active {
+            cursor: grabbing;
+            transform: scale(0.95);
         }
 
-        /* Tombol Keypad Taktil 3D */
-        .key-btn {
-            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 3px 0 #cbd5e1;
-        }
-        .key-btn:hover {
-            transform: translateY(-1px);
-            filter: brightness(0.98);
-        }
-        .key-btn:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 #cbd5e1;
-        }
-
-        .key-btn-red-ok {
-            box-shadow: 0 3px 0 #991b1b;
-        }
-        .key-btn-red-ok:active {
-            box-shadow: 0 1px 0 #991b1b;
-        }
-
-        .key-btn-blue-ok {
-            box-shadow: 0 3px 0 #1e40af;
-        }
-        .key-btn-blue-ok:active {
-            box-shadow: 0 1px 0 #1e40af;
-        }
-
-        .key-btn-clear {
-            box-shadow: 0 3px 0 #be123c;
-        }
-        .key-btn-clear:active {
-            box-shadow: 0 1px 0 #be123c;
-        }
-
-        /* Arena Sungai Balap Jukung */
-        .arena-stage {
+        /* Beban Variabel X / Segitiga */
+        .weight-x {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #ffffff, #fffbeb);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 4px 0 #d97706, 0 6px 12px rgba(245, 158, 11, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             position: relative;
-            width: 100%;
-            aspect-ratio: 2 / 1;
-            min-height: 250px;
-            max-height: 390px;
-            border-radius: 24px;
-            border: 4px solid #ffffff;
-            box-shadow: 0 16px 36px -8px rgba(12, 74, 110, 0.35), inset 0 0 20px rgba(0, 0, 0, 0.12);
-            background-image: url("https://i.imgur.com/BYV2zmW.png");
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
-            background-position: center;
             overflow: hidden;
         }
 
-        /* Riak Air Sungai Halus */
-        .water-ripple {
-            position: absolute;
-            inset: 0;
-            background: repeating-linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 0.08) 0px,
-                rgba(255, 255, 255, 0.16) 45px,
-                rgba(255, 255, 255, 0.05) 90px
-            );
-            animation: waterFlow 4s linear infinite;
+        .weight-x img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
             pointer-events: none;
         }
 
-        @keyframes waterFlow {
-            from { background-position: 0px 0px; }
-            to { background-position: 180px 0px; }
+        /* Beban Konstanta 1 */
+        .weight-1 {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #34d399, #10b981);
+            border: 2px solid #059669;
+            box-shadow: 0 4px 0 #047857, 0 6px 12px rgba(16, 185, 129, 0.25);
+            color: white;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        /* Garis Finish Kotak-Kotak Modern */
-        .finish-banner {
-            position: absolute;
-            right: 19.6%;
-            top: 52.8%;
-            bottom: 1.5%;
-            width: 10px;
-            border-radius: 4px;
-            transform: rotate(-1.6deg);
-            transform-origin: top center;
-            background-image:
-                linear-gradient(45deg, #0f172a 25%, transparent 25%),
-                linear-gradient(-45deg, #0f172a 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #0f172a 75%),
-                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
-            background-size: 10px 10px;
-            background-position: 0 0, 0 5px, 5px -5px, -5px 0;
-            background-color: #ffffff;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
-            opacity: 0.92;
-            pointer-events: none;
+        /* Ukuran beban di dalam piringan timbangan agar muat banyak */
+        .pan-weight-x {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            box-shadow: 0 3px 0 #d97706;
         }
 
-        /* Perahu Jukung & Animasi Dayung */
-        .boat-wrapper {
-            position: absolute;
-            width: 18%;
-            min-width: 82px;
-            max-width: 132px;
-            transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: 20;
-            filter: drop-shadow(0 6px 6px rgba(15, 23, 42, 0.35));
+        .pan-weight-x img {
+            width: 24px;
+            height: 24px;
         }
 
-        .boat-img {
-            width: 100%;
-            height: auto;
-            display: block;
-            animation: boatBobbing 1.8s ease-in-out infinite;
+        .pan-weight-1 {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 0 #047857;
         }
 
-        #boatMerahWrapper {
-            top: 48%;
-            left: 2%;
+        /* Drop Zone (Piringan Timbangan) */
+        .drop-zone {
+            transition: all 0.25s ease;
+            border: 2px dashed #cbd5e1;
+            background: linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.98) 100%);
         }
 
-        #boatBiruWrapper {
-            top: 66%;
-            left: 2%;
+        .drop-zone.highlight {
+            background: rgba(59, 130, 246, 0.12);
+            border-color: #3b82f6;
+            border-style: solid;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            transform: scale(1.03);
         }
 
-        #boatBiruWrapper .boat-img {
-            animation-delay: 0.6s;
+        /* Animasi Fisika Timbangan */
+        .beam {
+            transform-origin: center center;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        @keyframes boatBobbing {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-3px) rotate(-1.5deg); }
+        .pan-holder {
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        @keyframes boatBoost {
-            0% { transform: scale(1) rotate(0deg); }
-            35% { transform: scale(1.12) rotate(-4deg); }
-            100% { transform: scale(1) rotate(0deg); }
+        /* Tombol Taktil 3D */
+        .btn-3d {
+            transition: all 0.15s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(2px);
         }
 
-        .boat-boost {
-            animation: boatBoost 0.55s ease-out;
+        /* Animasi Feedback */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(6px); }
+            70% { transform: scale(1.02) translateY(0); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
-        /* Animasi Feedback Input Salah / Benar */
-        @keyframes shakeInput {
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-6px); }
             40%, 80% { transform: translateX(6px); }
         }
 
-        .anim-shake {
-            animation: shakeInput 0.38s ease-in-out;
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
         }
 
-        @keyframes popFeedback {
-            0% { transform: scale(0.85); opacity: 0; }
-            70% { transform: scale(1.04); opacity: 1; }
+        @keyframes popWeight {
+            0% { transform: scale(0.4); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
 
-        .anim-pop {
-            animation: popFeedback 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        .weight-enter {
+            animation: popWeight 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Countdown Overlay */
-        @keyframes countdownZoom {
-            0% { transform: scale(0.25); opacity: 0; }
-            50% { transform: scale(1.18); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
+        /* Custom Scrollbar untuk piringan jika penuh */
+        .pan-scroll::-webkit-scrollbar {
+            width: 4px;
         }
-
-        .countdown-anim {
-            animation: countdownZoom 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        /* Dekorasi Awan Bergerak di Start Screen */
-        @keyframes cloudDrift {
-            0% { transform: translateX(-15vw); }
-            100% { transform: translateX(115vw); }
-        }
-
-        .cloud-float {
-            animation: cloudDrift 32s linear infinite;
+        .pan-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
         }
     </style>
 </head>
-<body class="antialiased">
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
-    <!-- Audio Backsound -->
+    <!-- Audio Elements -->
     <audio id="backsound" loop>
         <source src="https://raw.githubusercontent.com/dilan-math/plsv/master/Backsound%20Game.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Canvas Konfeti Kemenangan -->
+    <!-- Canvas untuk efek Konfeti -->
     <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-    <!-- Top Floating Controls (Audio, Reset ke Menu, Fullscreen) -->
-    <div class="fixed top-3 right-3 z-40 flex items-center gap-2">
-        <button id="homeBtn" onclick="kembaliKeMenu()" title="Kembali ke Menu Awal"
-            class="hidden px-3 py-2.5 rounded-xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-lg border border-white/80 backdrop-blur-md transition-all flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-            </svg>
-            <span class="hidden sm:inline">Menu</span>
-        </button>
-
-        <button id="audioToggleBtn" onclick="toggleAudio()" title="Nyalakan / Matikan Musik"
-            class="p-2.5 rounded-xl bg-white/90 hover:bg-white text-slate-700 shadow-lg border border-white/80 backdrop-blur-md transition-all">
-            <svg id="iconSoundOff" class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
-            </svg>
-            <svg id="iconSoundOn" class="w-5 h-5 text-sky-600 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-            </svg>
-        </button>
-
-        <button onclick="toggleFullscreen()" title="Layar Penuh"
-            class="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-lg shadow-sky-700/25 border border-sky-400/50 transition-all">
-            <svg id="iconExpand" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-            </svg>
-            <svg id="iconCompress" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>
-            </svg>
-        </button>
-    </div>
-
-    <!-- COUNTDOWN OVERLAY -->
-    <div id="countdown" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-sky-500 via-sky-300 to-sky-100 flex-col items-center justify-center">
-        <div id="countdownText" class="font-['Titan_One'] text-[24vw] sm:text-[18vw] text-white drop-shadow-[0_10px_0_#0369a1]" style="-webkit-text-stroke: 3px #0369a1;">3</div>
-        <p class="text-sky-900 font-extrabold text-lg sm:text-2xl tracking-wide mt-2">Siapkan Jukung Kalian!</p>
-    </div>
-
-    <!-- WRAPPER UTAMA -->
-    <div id="gameWrapper" class="flex-1 flex flex-col justify-center w-full max-w-[1400px] mx-auto px-3 sm:px-6 py-4">
-
-        <!-- ==========================================
-             1. START SCREEN (HALAMAN AWAL)
-             ========================================== -->
-        <div id="startScreen" class="relative flex-1 flex flex-col items-center justify-center text-center py-8 px-4">
-            
-            <!-- Awan Dekoratif SVG -->
-            <div class="fixed top-14 left-0 pointer-events-none opacity-65 cloud-float">
-                <svg class="w-32 h-16 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                </svg>
-            </div>
-
-            <!-- Badge Etnomatematika Banjar -->
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-white text-sky-800 font-bold text-xs sm:text-sm shadow-sm mb-5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
-                <span>Kompetisi Matematika Interaktif • Sungai Martapura</span>
-            </div>
-
-            <!-- Judul Utama -->
-            <h1 class="game-title text-5xl sm:text-7xl md:text-8xl leading-none mb-4">
-                BALAP JUKUNG
-            </h1>
-
-            <div class="game-subtitle-pill px-6 py-2 rounded-2xl text-white font-extrabold text-base sm:text-xl tracking-widest uppercase mb-8 border-2 border-amber-200">
-                Persamaan Linear Satu Variabel
-            </div>
-
-            <!-- Preview Visual Jukung Merah vs Biru -->
-            <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-lg w-full mb-8">
-                <div class="flex items-center justify-around gap-4 mb-4">
-                    <div class="flex flex-col items-center">
-                        <div class="w-24 sm:w-28 h-16 flex items-center justify-center bg-red-50 rounded-2xl border border-red-200 p-2 mb-2">
-                            <img src="https://i.imgur.com/ZCXQiFi.png" alt="Jukung Merah" class="w-full h-auto object-contain">
-                        </div>
-                        <span class="text-xs sm:text-sm font-extrabold text-red-600">TIM MERAH</span>
-                    </div>
-
-                    <div class="w-11 h-11 rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center font-['Titan_One'] text-amber-600 text-lg shadow-inner">
-                        VS
-                    </div>
-
-                    <div class="flex flex-col items-center">
-                        <div class="w-24 sm:w-28 h-16 flex items-center justify-center bg-blue-50 rounded-2xl border border-blue-200 p-2 mb-2">
-                            <img src="https://i.imgur.com/X8e14tM.png" alt="Jukung Biru" class="w-full h-auto object-contain">
-                        </div>
-                        <span class="text-xs sm:text-sm font-extrabold text-blue-600">TIM BIRU</span>
-                    </div>
+    <!-- Top Navbar / Header -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+                    <!-- Icon Timbangan SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 7l9-3 9 3M5 7l-2 7h4l-2-7zm14 0l-2 7h4l-2-7zM8 21h8"/>
+                    </svg>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-                    Selesaikan <b>5 soal PLSV</b> lebih cepat dari lawan untuk mendayung jukungmu mencapai garis finish!
-                </p>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-800 leading-tight">
+                        Timbangan Persamaan Linear Satu Variabel
+                    </h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Media Pembelajaran Interaktif Matematika SMP</p>
+                </div>
             </div>
 
-            <!-- Tombol Start -->
-            <button onclick="startGame()"
-                class="group relative inline-flex items-center gap-3 px-9 py-4 sm:px-12 sm:py-5 rounded-2xl bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-['Titan_One'] text-2xl sm:text-3xl tracking-wider shadow-[0_7px_0_#1e3a8a,0_15px_25px_rgba(30,58,138,0.35)] active:translate-y-1 active:shadow-[0_3px_0_#1e3a8a] transition-all border-2 border-sky-300">
-                <span>BATTLE START</span>
-                <svg class="w-7 h-7 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                </svg>
-            </button>
+            <!-- Controls: Score, Audio, Fullscreen -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <!-- Progress Badge -->
+                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                    <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Selesai: <span id="score-count">0</span>/10</span>
+                </div>
+
+                <!-- Toggle Backsound Button -->
+                <button id="audio-toggle-btn" title="Nyalakan / Matikan Musik Latar"
+                    class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors border border-slate-200/80 flex items-center gap-1.5 text-xs font-semibold">
+                    <!-- Icon Sound Off (Default sebelum klik pertama) -->
+                    <svg id="icon-sound-off" class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                    <!-- Icon Sound On -->
+                    <svg id="icon-sound-on" class="w-5 h-5 text-indigo-600 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <span class="hidden md:inline" id="audio-label">Musik</span>
+                </button>
+
+                <!-- Fullscreen Button -->
+                <button id="fullscreen-btn" title="Layar Penuh"
+                    class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition-all btn-3d">
+                    <svg id="icon-expand" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                    <svg id="icon-compress" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        
+        <!-- Quick Question Navigator Pills -->
+        <div class="mb-6 flex items-center justify-center">
+            <div id="question-pills" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-white/70 backdrop-blur-md p-2 rounded-2xl border border-slate-200/80 shadow-sm">
+                <!-- Pills akan di-generate lewat JS -->
+            </div>
         </div>
 
-        <!-- ==========================================
-             2. ARENA PERTANDINGAN UTAMA
-             ========================================== -->
-        <div id="battleArea" class="hidden flex-col items-center w-full">
+        <!-- Bento Grid 2 Kolom -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
-            <!-- Header Judul Mini saat Battle -->
-            <div class="text-center mb-3 sm:mb-4">
-                <h1 class="game-title text-3xl sm:text-5xl leading-none">
-                    BALAP JUKUNG <span class="text-amber-300" style="-webkit-text-stroke: 2px #9a3412;">PLSV</span>
-                </h1>
-            </div>
-
-            <!-- Grid Layout 3 Kolom (Tim Merah | Arena Sungai | Tim Biru) -->
-            <div id="gameContainer" class="w-full grid grid-cols-1 lg:grid-cols-[290px_1fr_290px] xl:grid-cols-[310px_1fr_310px] gap-4 lg:gap-5 items-center">
+            <!-- PANEL KIRI: Soal, Input Jawaban & Keypad (5 Kolom di Desktop) -->
+            <div class="lg:col-span-5 space-y-5">
                 
-                <!-- PANEL TIM MERAH -->
-                <div class="glass-panel rounded-3xl p-4 border-t-4 border-red-600 order-2 lg:order-1">
-                    <!-- Header Tim & Progress -->
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-1 rounded-lg border border-red-200">
-                            <span class="w-2 h-2 rounded-full bg-red-600"></span>
-                            Tim Merah
+                <!-- Kartu Soal -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6">
+                    <!-- Navigasi Soal -->
+                    <div class="flex items-center justify-between mb-4">
+                        <button id="prev-question" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            <span>Prev</span>
+                        </button>
+
+                        <span id="question-number" class="px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-sm border border-indigo-100">
+                            Soal 1 / 10
                         </span>
-                        <!-- Indikator 5 Bintang/Step -->
-                        <div id="dotsMerah" class="flex items-center gap-1">
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
+
+                        <button id="next-question" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm transition-colors">
+                            <span>Next</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Kotak Persamaan -->
+                    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-center shadow-inner border border-slate-800">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-1">Tentukan nilai △ dari persamaan:</span>
+                        <div id="question-display" class="font-math text-3xl sm:text-4xl font-extrabold text-white tracking-wide py-2">
+                            △ + 2 = 5
                         </div>
                     </div>
 
-                    <!-- Kotak Soal Tim Merah -->
-                    <div class="rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 p-3.5 text-center shadow-md shadow-red-600/20 mb-3 relative overflow-hidden">
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-red-100 mb-0.5">Tentukan nilai x:</span>
-                        <div id="soalMerah" class="font-math text-2xl sm:text-[26px] font-extrabold text-white tracking-wide">
-                            ...
+                    <!-- Input Jawaban -->
+                    <div class="mt-5">
+                        <label for="answer" class="block text-sm font-bold text-slate-700 mb-2">
+                            Jawabanmu (Nilai <span class="text-amber-600 font-extrabold">△</span>):
+                        </label>
+                        <div class="flex gap-2.5">
+                            <div class="relative flex-1">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-math font-bold text-lg">△ =</span>
+                                <input type="text" id="answer" 
+                                    class="w-full pl-14 pr-4 py-3 bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white rounded-2xl font-math text-xl font-bold text-slate-800 outline-none transition-all cursor-default select-none"
+                                    placeholder="?" readonly>
+                            </div>
+                            <button id="check-answer" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold shadow-lg shadow-indigo-500/25 btn-3d flex items-center gap-2 shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Periksa</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Display Jawaban Merah -->
-                    <div class="relative mb-3">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-math font-bold text-red-400 text-base">x =</span>
-                        <input id="displayMerah" type="text" readonly placeholder="?"
-                            class="w-full h-12 pl-12 pr-3 rounded-xl bg-slate-50 border-2 border-red-200 font-math text-2xl font-extrabold text-center text-slate-800 outline-none transition-all">
-                    </div>
-
-                    <!-- Keypad Tim Merah -->
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',1)">1</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',2)">2</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',3)">3</button>
-
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',4)">4</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',5)">5</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',6)">6</button>
-
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',7)">7</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',8)">8</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',9)">9</button>
-
-                        <button type="button" title="Soal Sebelumnya" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-base text-slate-700" onclick="prevSoal('merah')">◀</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-red-50 font-math font-bold text-lg text-slate-800" onclick="addNum('merah',0)">0</button>
-                        <button type="button" title="Ganti Soal" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-base text-slate-700" onclick="nextSoal('merah')">▶</button>
-
-                        <button type="button" class="key-btn key-btn-clear py-2.5 sm:py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-base" onclick="clearDisplay('merah')">C</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-math font-extrabold text-xl" onclick="addMinus('merah')">-</button>
-                        <button type="button" class="key-btn key-btn-red-ok py-2.5 sm:py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-base tracking-wide" onclick="cek('merah')">OK</button>
+                    <!-- Notifikasi Feedback -->
+                    <div id="feedback" class="mt-4 p-3.5 rounded-2xl hidden font-semibold text-sm flex items-center gap-2.5">
+                        <!-- Diisi via JS -->
                     </div>
                 </div>
 
-                <!-- ARENA BALAP SUNGAI (TENGAH) -->
-                <div class="order-1 lg:order-2 flex flex-col items-center w-full">
-                    <!-- Scoreboard Banner Atas Arena -->
-                    <div class="w-full flex items-center justify-between bg-white/85 backdrop-blur-md px-4 py-2 rounded-2xl border border-white shadow-sm mb-2.5">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-red-600"></span>
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-700">Merah: <span id="scoreTextMerah" class="text-red-600">0</span>/5</span>
-                        </div>
-                        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-0.5 rounded-full">
-                            Garis Finish • 5 Langkah
-                        </span>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-700">Biru: <span id="scoreTextBiru" class="text-blue-600">0</span>/5</span>
-                            <span class="w-3 h-3 rounded-full bg-blue-600"></span>
-                        </div>
+                <!-- Kartu Keypad Numerik -->
+                <div class="glass-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Keypad Angka</span>
+                        <span class="text-xs text-slate-400">Bisa juga ketik lewat keyboard</span>
                     </div>
-
-                    <!-- Stage Arena -->
-                    <div class="arena-stage">
-                        <div class="water-ripple"></div>
-                        <div class="finish-banner" title="Garis Finish"></div>
-
-                        <!-- Perahu Jukung Merah -->
-                        <div id="boatMerahWrapper" class="boat-wrapper">
-                            <span class="block text-center text-[10px] font-extrabold text-white bg-red-600/90 px-1.5 py-0.2 rounded-full mb-0.5 shadow w-fit mx-auto">MERAH</span>
-                            <img src="https://i.imgur.com/ZCXQiFi.png" id="boatMerah" alt="Jukung Merah" class="boat-img">
-                        </div>
-
-                        <!-- Perahu Jukung Biru -->
-                        <div id="boatBiruWrapper" class="boat-wrapper">
-                            <span class="block text-center text-[10px] font-extrabold text-white bg-blue-600/90 px-1.5 py-0.2 rounded-full mb-0.5 shadow w-fit mx-auto">BIRU</span>
-                            <img src="https://i.imgur.com/X8e14tM.png" id="boatBiru" alt="Jukung Biru" class="boat-img">
-                        </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="7">7</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="8">8</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="9">9</button>
+                        
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="4">4</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="5">5</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="6">6</button>
+                        
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="1">1</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="2">2</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="3">3</button>
+                        
+                        <button id="clear-btn" class="btn-3d bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold py-3.5 rounded-2xl text-lg transition-colors">C</button>
+                        <button class="keypad-btn btn-3d bg-white hover:bg-indigo-50 border border-slate-200 shadow-sm text-slate-800 font-math font-bold py-3.5 rounded-2xl text-xl transition-colors" data-number="0">0</button>
+                        <button id="backspace-btn" class="btn-3d bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-bold py-3.5 rounded-2xl text-lg flex items-center justify-center transition-colors" title="Hapus">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/>
+                            </svg>
+                        </button>
                     </div>
                 </div>
-
-                <!-- PANEL TIM BIRU -->
-                <div class="glass-panel rounded-3xl p-4 border-t-4 border-blue-600 order-3">
-                    <!-- Header Tim & Progress -->
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
-                            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                            Tim Biru
-                        </span>
-                        <!-- Indikator 5 Bintang/Step -->
-                        <div id="dotsBiru" class="flex items-center gap-1">
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                            <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-300"></span>
-                        </div>
-                    </div>
-
-                    <!-- Kotak Soal Tim Biru -->
-                    <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-3.5 text-center shadow-md shadow-blue-600/20 mb-3 relative overflow-hidden">
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-blue-100 mb-0.5">Tentukan nilai x:</span>
-                        <div id="soalBiru" class="font-math text-2xl sm:text-[26px] font-extrabold text-white tracking-wide">
-                            ...
-                        </div>
-                    </div>
-
-                    <!-- Display Jawaban Biru -->
-                    <div class="relative mb-3">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-math font-bold text-blue-400 text-base">x =</span>
-                        <input id="displayBiru" type="text" readonly placeholder="?"
-                            class="w-full h-12 pl-12 pr-3 rounded-xl bg-slate-50 border-2 border-blue-200 font-math text-2xl font-extrabold text-center text-slate-800 outline-none transition-all">
-                    </div>
-
-                    <!-- Keypad Tim Biru -->
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',1)">1</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',2)">2</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',3)">3</button>
-
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',4)">4</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',5)">5</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',6)">6</button>
-
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',7)">7</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',8)">8</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',9)">9</button>
-
-                        <button type="button" title="Soal Sebelumnya" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-base text-slate-700" onclick="prevSoal('biru')">◀</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-100 hover:bg-blue-50 font-math font-bold text-lg text-slate-800" onclick="addNum('biru',0)">0</button>
-                        <button type="button" title="Ganti Soal" class="key-btn py-2.5 sm:py-3 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-base text-slate-700" onclick="nextSoal('biru')">▶</button>
-
-                        <button type="button" class="key-btn key-btn-clear py-2.5 sm:py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-base" onclick="clearDisplay('biru')">C</button>
-                        <button type="button" class="key-btn py-2.5 sm:py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-math font-extrabold text-xl" onclick="addMinus('biru')">-</button>
-                        <button type="button" class="key-btn key-btn-blue-ok py-2.5 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base tracking-wide" onclick="cek('biru')">OK</button>
-                    </div>
-                </div>
-
             </div>
-        </div>
 
-    </div>
+            <!-- PANEL KANAN: Simulasi Timbangan Interaktif (7 Kolom di Desktop) -->
+            <div class="lg:col-span-7">
+                <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                    
+                    <!-- Header Panel Timbangan & Status Keseimbangan -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/70">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                                <span>Simulasi Timbangan</span>
+                            </h2>
+                            <p class="text-xs text-slate-500">Seret beban ke piringan, atau klik beban di piringan untuk menghapus.</p>
+                        </div>
 
-    <!-- ==========================================
-         3. POPUP PEMENANG MODERN
-         ========================================== -->
-    <div id="popup" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-7 sm:p-9 max-w-md w-full text-center shadow-2xl border-4 border-amber-300 anim-pop">
-            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-amber-100 border-4 border-amber-300 flex items-center justify-center text-4xl shadow-inner">
-                🏆
+                        <!-- Status Keseimbangan Badge -->
+                        <div id="balance-status" class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span id="balance-text">Seimbang</span>
+                        </div>
+                    </div>
+
+                    <!-- Area Visualisasi Timbangan -->
+                    <div class="relative w-full h-[300px] sm:h-[330px] my-2 select-none flex flex-col justify-end items-center overflow-hidden rounded-2xl bg-gradient-to-b from-sky-50/50 to-slate-100/60 border border-slate-200/60 p-4">
+                        
+                        <!-- Label Ruas Kiri & Ruas Kanan di pojok atas -->
+                        <div class="absolute top-3 left-4 right-4 flex justify-between text-xs font-bold uppercase tracking-wider text-slate-400 pointer-events-none">
+                            <span class="bg-white/80 px-2.5 py-1 rounded-lg border border-slate-200/70">Ruas Kiri</span>
+                            <span class="bg-white/80 px-2.5 py-1 rounded-lg border border-slate-200/70">Ruas Kanan</span>
+                        </div>
+
+                        <!-- Container Timbangan -->
+                        <div class="relative w-full max-w-[520px] h-[240px] flex items-end justify-center">
+                            
+                            <!-- Batang Timbangan (Beam) -->
+                            <div id="beam" class="beam absolute bottom-[88px] w-[84%] h-3.5 bg-gradient-to-r from-slate-700 via-slate-600 to-slate-700 rounded-full shadow-md z-20 flex items-center justify-between">
+                                
+                                <!-- Poros Tengah (Pivot Dot) -->
+                                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-amber-400 border-4 border-slate-800 shadow z-30"></div>
+
+                                <!-- PIRINGAN KIRI (Left Pan Assembly) -->
+                                <div class="absolute left-[4%] sm:left-[6%] bottom-1 -translate-x-1/2 flex flex-col items-center">
+                                    <!-- Counter-rotate holder agar piringan selalu tegak lurus -->
+                                    <div id="left-pan-holder" class="pan-holder flex flex-col items-center origin-bottom">
+                                        <!-- Drop Zone Kiri -->
+                                        <div id="left-pan" class="drop-zone pan-scroll w-[135px] sm:w-[165px] h-[125px] sm:h-[135px] rounded-2xl p-2 flex flex-wrap content-end justify-center gap-1.5 shadow-lg overflow-y-auto">
+                                            <!-- Beban kiri masuk ke sini -->
+                                        </div>
+                                        <!-- Alas Piringan Metalik -->
+                                        <div class="w-[145px] sm:w-[175px] h-2.5 bg-gradient-to-r from-slate-400 via-slate-300 to-slate-400 rounded-b-xl shadow"></div>
+                                        <!-- Tiang Penyangga Piringan -->
+                                        <div class="w-2 h-4 bg-slate-500"></div>
+                                    </div>
+                                </div>
+
+                                <!-- PIRINGAN KANAN (Right Pan Assembly) -->
+                                <div class="absolute right-[4%] sm:right-[6%] bottom-1 translate-x-1/2 flex flex-col items-center">
+                                    <div id="right-pan-holder" class="pan-holder flex flex-col items-center origin-bottom">
+                                        <!-- Drop Zone Kanan -->
+                                        <div id="right-pan" class="drop-zone pan-scroll w-[135px] sm:w-[165px] h-[125px] sm:h-[135px] rounded-2xl p-2 flex flex-wrap content-end justify-center gap-1.5 shadow-lg overflow-y-auto">
+                                            <!-- Beban kanan masuk ke sini -->
+                                        </div>
+                                        <!-- Alas Piringan Metalik -->
+                                        <div class="w-[145px] sm:w-[175px] h-2.5 bg-gradient-to-r from-slate-400 via-slate-300 to-slate-400 rounded-b-xl shadow"></div>
+                                        <!-- Tiang Penyangga Piringan -->
+                                        <div class="w-2 h-4 bg-slate-500"></div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Tumpuan Timbangan (Fulcrum SVG Modern) -->
+                            <div class="relative z-10 w-[96px] h-[94px] flex flex-col items-center justify-end">
+                                <svg viewBox="0 0 120 110" class="w-full h-full drop-shadow-md">
+                                    <defs>
+                                        <linearGradient id="fulcrumGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#475569"/>
+                                            <stop offset="50%" stop-color="#334155"/>
+                                            <stop offset="100%" stop-color="#1e293b"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Segitiga Tumpuan -->
+                                    <path d="M60 12 L102 98 L18 98 Z" fill="url(#fulcrumGrad)" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
+                                    <!-- Alas Bawah -->
+                                    <rect x="8" y="96" width="104" height="12" rx="6" fill="#1e293b"/>
+                                    <!-- Lubang Dekoratif -->
+                                    <circle cx="60" cy="66" r="10" fill="#94a3b8" opacity="0.3"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Beban & Kontrol Bawah -->
+                    <div class="mt-3 pt-4 border-t border-slate-200/70">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                            
+                            <!-- Area Beban yang Tersedia -->
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 bg-slate-50/90 px-4 py-3 rounded-2xl border border-slate-200/80 w-full sm:w-auto">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Beban:</span>
+                                
+                                <!-- Grup Beban Variabel (△) -->
+                                <div class="flex items-center gap-2">
+                                    <div class="weight weight-x" draggable="true" data-weight="x" title="Seret variabel △ ke timbangan">
+                                        <img src="https://i.imgur.com/Labz1hK.png" alt="△" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                        <svg class="w-6 h-6 text-amber-500 hidden" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 3L2 20h20L12 3z"/>
+                                        </svg>
+                                    </div>
+                                    <!-- Tombol Cepat Tambah △ ke Kiri/Kanan (Ramah Layar Sentuh/HP) -->
+                                    <div class="flex flex-col gap-1">
+                                        <button type="button" data-quick-add="x" data-target="left" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 transition-colors">+ Kiri</button>
+                                        <button type="button" data-quick-add="x" data-target="right" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 transition-colors">+ Kanan</button>
+                                    </div>
+                                </div>
+
+                                <div class="h-8 w-[1px] bg-slate-200"></div>
+
+                                <!-- Grup Beban Konstanta (1) -->
+                                <div class="flex items-center gap-2">
+                                    <div class="weight weight-1" draggable="true" data-weight="1" title="Seret satuan 1 ke timbangan">1</div>
+                                    <!-- Tombol Cepat Tambah 1 ke Kiri/Kanan -->
+                                    <div class="flex flex-col gap-1">
+                                        <button type="button" data-quick-add="1" data-target="left" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition-colors">+ Kiri</button>
+                                        <button type="button" data-quick-add="1" data-target="right" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition-colors">+ Kanan</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Reset Timbangan -->
+                            <button id="reset-scale" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-sm transition-all btn-3d flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                <span>Reset Timbangan</span>
+                            </button>
+
+                        </div>
+                    </div>
+
+                </div>
             </div>
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-2">
-                Garis Finish Tercapai!
-            </span>
-            <h2 id="winner" class="font-['Titan_One'] text-3xl sm:text-4xl text-slate-800 mb-2 tracking-wide">
-                Tim Merah Menang!
-            </h2>
-            <p class="text-sm text-slate-500 font-medium mb-6">
-                Luar biasa! Kecepatan berhitung PLSV kalian membawa jukung menjadi juara pertama.
-            </p>
-            <button onclick="mainLagi()"
-                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-600/30 transition-all active:translate-y-0.5">
-                Main Lagi
-            </button>
-        </div>
-    </div>
 
-    <!-- FOOTER -->
-    <footer class="mt-auto bg-white/85 backdrop-blur-md border-t border-white/80 py-3 px-4 text-center shadow-sm">
-        <p class="text-xs sm:text-sm font-semibold text-slate-700">
-            Pembuat: <span class="font-extrabold text-slate-900">Ahmad Fauzi, S.Pd.</span> - Guru Matematika SMPN 15 Banjarbaru
+        </div>
+    </main>
+
+    <!-- Footer Modern -->
+    <footer class="mt-auto bg-white/80 backdrop-blur-md border-t border-slate-200/80 py-3.5 px-4 text-center">
+        <p class="text-xs sm:text-sm font-medium text-slate-600">
+            Pembuat: <span class="font-bold text-slate-800">Ahmad Fauzi, S.Pd.</span> - Guru Matematika SMPN 15 Banjarbaru
         </p>
     </footer>
 
     <script>
-        /* ==========================================
-           AUDIO & EFEK SUARA SINTETIS RINGAN
-           ========================================== */
-        const backsound = document.getElementById("backsound");
-        let isMusicPlaying = false;
-        let userMutedManually = false;
-        let audioCtx = null;
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- 1. AUDIO & MUSIK LATAR ---
+            const backsound = document.getElementById('backsound');
+            const audioToggleBtn = document.getElementById('audio-toggle-btn');
+            const iconSoundOff = document.getElementById('icon-sound-off');
+            const iconSoundOn = document.getElementById('icon-sound-on');
+            let isMusicPlaying = false;
+            let userMutedManually = false;
 
-        function updateAudioIcon() {
-            const offIcon = document.getElementById("iconSoundOff");
-            const onIcon = document.getElementById("iconSoundOn");
-            if (isMusicPlaying) {
-                offIcon.classList.add("hidden");
-                onIcon.classList.remove("hidden");
-            } else {
-                offIcon.classList.remove("hidden");
-                onIcon.classList.add("hidden");
-            }
-        }
-
-        document.addEventListener("click", function mulaiMusik() {
-            if (!userMutedManually && !isMusicPlaying) {
-                backsound.volume = 0.3;
-                backsound.play().then(() => {
-                    isMusicPlaying = true;
-                    updateAudioIcon();
-                }).catch(() => {});
-            }
-            document.removeEventListener("click", mulaiMusik);
-        }, { once: true });
-
-        function toggleAudio() {
-            if (isMusicPlaying) {
-                backsound.pause();
-                isMusicPlaying = false;
-                userMutedManually = true;
-            } else {
-                backsound.volume = 0.3;
-                backsound.play().then(() => {
-                    isMusicPlaying = true;
-                    userMutedManually = false;
-                }).catch(() => {});
-            }
-            updateAudioIcon();
-        }
-
-        function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
-            try {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-                gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
-                gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(audioCtx.currentTime + delay);
-                osc.stop(audioCtx.currentTime + delay + duration + 0.02);
-            } catch (e) {}
-        }
-
-        function sfxClick() { playTone(580, 0.06, 'sine', 0.05); }
-        function sfxCorrect() {
-            playTone(523.25, 0.12, 'triangle', 0.1, 0);
-            playTone(659.25, 0.12, 'triangle', 0.1, 0.09);
-            playTone(783.99, 0.22, 'triangle', 0.12, 0.18);
-        }
-        function sfxWrong() {
-            playTone(230, 0.15, 'sawtooth', 0.06, 0);
-            playTone(185, 0.22, 'sawtooth', 0.06, 0.12);
-        }
-        function sfxWin() {
-            playTone(523.25, 0.15, 'triangle', 0.12, 0);
-            playTone(659.25, 0.15, 'triangle', 0.12, 0.12);
-            playTone(783.99, 0.15, 'triangle', 0.12, 0.24);
-            playTone(1046.5, 0.45, 'triangle', 0.14, 0.36);
-        }
-
-        /* ==========================================
-           BANK SOAL PLSV (118 SOAL LENGKAP)
-           ========================================== */
-        const soal = [
-            {soal:"x - 3 = 9", jawaban:12},
-            {soal:"2x + 5 = 13", jawaban:4},
-            {soal:"x - 8 = 5", jawaban:13},
-            {soal:"2x - 2 = 6", jawaban:4},
-            {soal:"6x - 3 = 4x + 7", jawaban:5},
-            {soal:"3x = 15", jawaban:5},
-            {soal:"x + 12 = -3", jawaban:-15},
-            {soal:"x + 5 = 20", jawaban:15},
-            {soal:"x - 7 = 4", jawaban:11},
-            {soal:"10 - x = 4", jawaban:6},
-            {soal:"x - 4 = 9", jawaban:13},
-            {soal:"19 - x = 11", jawaban:8},
-            {soal:"x - 7 = -3", jawaban:4},
-            {soal:"x + 9 = -2", jawaban:-11},
-            {soal:"5x = 20", jawaban:4},
-            {soal:"5x - 6 = 3x + 8", jawaban:7},
-            {soal:"x - 3 = 16", jawaban:19},
-            {soal:"x + 2 = 5", jawaban:3},
-            {soal:"8 - x = 5", jawaban:3},
-            {soal:"2x + 7 = 15", jawaban:4},
-            {soal:"4x - 2 = 10", jawaban:3},
-            {soal:"9x = 45", jawaban:5},
-            {soal:"x - 4 = 1", jawaban:5},
-            {soal:"2x = 8", jawaban:4},
-            {soal:"15 - x = 2", jawaban:13},
-            {soal:"3x = 9", jawaban:3},
-            {soal:"5x - 3 = 17", jawaban:4},
-            {soal:"2x + 3 = 7", jawaban:2},
-            {soal:"x - 5 = 11", jawaban:16},
-            {soal:"x - 2 = -7", jawaban:-5},
-
-            {soal:"x - 4 = 8", jawaban:12},
-            {soal:"2x + 4 = 12", jawaban:4},
-            {soal:"x - 6 = 3", jawaban:9},
-            {soal:"2x = 10", jawaban:5},
-            {soal:"7x - 5 = 3x + 7", jawaban:3},
-            {soal:"3x = 18", jawaban:6},
-            {soal:"x + 10 = -5", jawaban:-15},
-            {soal:"x + 6 = 22", jawaban:16},
-            {soal:"x - 9 = 2", jawaban:11},
-            {soal:"12 - x = 5", jawaban:7},
-            {soal:"x - 5 = 11", jawaban:16},
-            {soal:"17 - x = 8", jawaban:9},
-            {soal:"x - 9 = -5", jawaban:4},
-            {soal:"x + 7 = -4", jawaban:-11},
-            {soal:"4x = 16", jawaban:4},
-            {soal:"6x - 8 = 2x + 4", jawaban:3},
-            {soal:"x - 2 = 15", jawaban:17},
-            {soal:"x + 3 = 7", jawaban:4},
-            {soal:"10 - x = 6", jawaban:4},
-            {soal:"3x + 5 = 14", jawaban:3},
-
-            {soal:"5x - 3 = 12", jawaban:3},
-            {soal:"8x = 56", jawaban:7},
-            {soal:"x - 6 = 2", jawaban:8},
-            {soal:"2x = 12", jawaban:6},
-            {soal:"14 - x = 3", jawaban:11},
-            {soal:"4x = 16", jawaban:4},
-            {soal:"6x - 5 = 19", jawaban:4},
-            {soal:"2x + 4 = 10", jawaban:3},
-            {soal:"x - 3 = 9", jawaban:12},
-            {soal:"x - 1 = -6", jawaban:-5},
-
-            {soal:"x - 6 = 10", jawaban:16},
-            {soal:"2x + 3 = 11", jawaban:4},
-            {soal:"x - 5 = 9", jawaban:14},
-            {soal:"3x = 12", jawaban:4},
-            {soal:"5x - 7 = 3x + 9", jawaban:8},
-            {soal:"4x = 20", jawaban:5},
-            {soal:"x + 8 = -4", jawaban:-12},
-            {soal:"x + 7 = 19", jawaban:12},
-            {soal:"x - 10 = 1", jawaban:11},
-            {soal:"11 - x = 3", jawaban:8},
-
-            {soal:"x - 4 = -6", jawaban:-2},
-            {soal:"x + 5 = -3", jawaban:-8},
-            {soal:"7x = 28", jawaban:4},
-            {soal:"5x - 9 = 3x + 5", jawaban:7},
-            {soal:"x - 1 = 14", jawaban:15},
-            {soal:"x + 4 = 6", jawaban:2},
-            {soal:"9 - x = 2", jawaban:7},
-            {soal:"4x + 6 = 18", jawaban:3},
-            {soal:"3x - 5 = 10", jawaban:5},
-            {soal:"6x = 30", jawaban:5},
-
-            {soal:"2x = 14", jawaban:7},
-            {soal:"13 - x = 1", jawaban:12},
-            {soal:"5x = 25", jawaban:5},
-            {soal:"4x - 7 = 9", jawaban:4},
-            {soal:"2x + 8 = 12", jawaban:2},
-            {soal:"x - 2 = 8", jawaban:10},
-            {soal:"x - 3 = -9", jawaban:-6},
-            {soal:"x - 5 = 7", jawaban:12},
-            {soal:"2x + 6 = 10", jawaban:2},
-
-            {soal:"x - 5 = 7", jawaban:12},
-            {soal:"2x + 6 = 14", jawaban:4},
-            {soal:"x - 9 = 6", jawaban:15},
-            {soal:"3x = 9", jawaban:3},
-            {soal:"6x - 8 = 2x + 4", jawaban:3},
-            {soal:"4x = 16", jawaban:4},
-            {soal:"x + 11 = -2", jawaban:-13},
-            {soal:"x + 4 = 18", jawaban:14},
-            {soal:"x - 12 = 3", jawaban:15},
-            {soal:"14 - x = 9", jawaban:5},
-
-            {soal:"x - 7 = 8", jawaban:15},
-            {soal:"20 - x = 13", jawaban:7},
-            {soal:"x - 6 = -2", jawaban:4},
-            {soal:"x + 8 = -5", jawaban:-13},
-            {soal:"5x = 25", jawaban:5},
-            {soal:"7x - 10 = 3x + 6", jawaban:4},
-            {soal:"x - 4 = 12", jawaban:16},
-            {soal:"x + 5 = 9", jawaban:4},
-            {soal:"11 - x = 4", jawaban:7},
-            {soal:"3x + 9 = 21", jawaban:4},
-
-            {soal:"4x - 6 = 14", jawaban:5},
-            {soal:"9x = 54", jawaban:6},
-            {soal:"x - 8 = 5", jawaban:13},
-            {soal:"2x = 10", jawaban:5},
-            {soal:"16 - x = 5", jawaban:11},
-            {soal:"3x = 6", jawaban:2},
-            {soal:"5x - 4 = 16", jawaban:4},
-            {soal:"2x + 5 = 11", jawaban:3},
-            {soal:"x - 3 = 10", jawaban:13},
-            {soal:"x - 1 = -4", jawaban:-3}
-        ];
-
-        let merah = 0;
-        let biru = 0;
-        let indexMerah = 0;
-        let indexBiru = 1;
-        let gameFinished = false;
-        const MAX_LANGKAH = 5;
-
-        function huruf(t) {
-            return t.charAt(0).toUpperCase() + t.slice(1);
-        }
-
-        function generate() {
-            indexMerah = Math.floor(Math.random() * soal.length);
-            indexBiru = Math.floor(Math.random() * soal.length);
-            if (indexBiru === indexMerah) {
-                indexBiru = (indexMerah + 1) % soal.length;
-            }
-            document.getElementById("soalMerah").textContent = soal[indexMerah].soal;
-            document.getElementById("soalBiru").textContent = soal[indexBiru].soal;
-        }
-
-        function addNum(t, n) {
-            if (gameFinished) return;
-            const display = document.getElementById("display" + huruf(t));
-            if (display.value.length < 5) {
-                display.value += n;
-                sfxClick();
-            }
-        }
-
-        function clearDisplay(t) {
-            if (gameFinished) return;
-            document.getElementById("display" + huruf(t)).value = "";
-            sfxClick();
-        }
-
-        function addMinus(team) {
-            if (gameFinished) return;
-            const display = document.getElementById("display" + huruf(team));
-            if (display.value.indexOf("-") === -1) {
-                display.value = "-" + display.value;
-            } else {
-                display.value = display.value.replace("-", "");
-            }
-            sfxClick();
-        }
-
-        function nextSoal(team) {
-            if (gameFinished) return;
-            if (team === "merah") {
-                indexMerah = (indexMerah + 1) % soal.length;
-                document.getElementById("soalMerah").textContent = soal[indexMerah].soal;
-            } else {
-                indexBiru = (indexBiru + 1) % soal.length;
-                document.getElementById("soalBiru").textContent = soal[indexBiru].soal;
-            }
-            sfxClick();
-        }
-
-        function prevSoal(team) {
-            if (gameFinished) return;
-            if (team === "merah") {
-                indexMerah = (indexMerah - 1 + soal.length) % soal.length;
-                document.getElementById("soalMerah").textContent = soal[indexMerah].soal;
-            } else {
-                indexBiru = (indexBiru - 1 + soal.length) % soal.length;
-                document.getElementById("soalBiru").textContent = soal[indexBiru].soal;
-            }
-            sfxClick();
-        }
-
-        function updateProgressDots(team, score) {
-            const container = document.getElementById("dots" + huruf(team));
-            const activeColor = team === "merah" ? "bg-red-600 border-red-400 scale-110" : "bg-blue-600 border-blue-400 scale-110";
-            const dots = container.querySelectorAll("span");
-            dots.forEach((dot, idx) => {
-                if (idx < score) {
-                    dot.className = `w-3 h-3 rounded-full border transition-all ${activeColor}`;
+            function updateAudioUI() {
+                if (isMusicPlaying) {
+                    iconSoundOff.classList.add('hidden');
+                    iconSoundOn.classList.remove('hidden');
+                    audioToggleBtn.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-700');
                 } else {
-                    dot.className = "w-3 h-3 rounded-full bg-slate-200 border border-slate-300 transition-all";
+                    iconSoundOff.classList.remove('hidden');
+                    iconSoundOn.classList.add('hidden');
+                    audioToggleBtn.classList.remove('bg-indigo-50', 'border-indigo-200', 'text-indigo-700');
+                }
+            }
+
+            // Mulai musik otomatis pada interaksi pertama pengguna (jika tidak di-mute)
+            document.body.addEventListener('click', function startMusic() {
+                if (!userMutedManually && !isMusicPlaying) {
+                    backsound.volume = 0.25;
+                    backsound.play().then(() => {
+                        isMusicPlaying = true;
+                        updateAudioUI();
+                    }).catch(() => {});
+                }
+                document.body.removeEventListener('click', startMusic);
+            }, { once: true });
+
+            audioToggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (isMusicPlaying) {
+                    backsound.pause();
+                    isMusicPlaying = false;
+                    userMutedManually = true;
+                } else {
+                    backsound.volume = 0.25;
+                    backsound.play().then(() => {
+                        isMusicPlaying = true;
+                        userMutedManually = false;
+                    }).catch(() => {});
+                }
+                updateAudioUI();
+            });
+
+            // Sound Effects Benar & Salah
+            const soundBenar = new Audio('https://raw.githubusercontent.com/dilan-math/plsv/4ca88c5eb6a02d80d2e875ebb0b472fcc6ffd205/benar-uzi.wav');
+            const soundSalah = new Audio('https://raw.githubusercontent.com/dilan-math/plsv/4ca88c5eb6a02d80d2e875ebb0b472fcc6ffd205/salah-uzi.wav');
+            soundBenar.preload = "auto";
+            soundSalah.preload = "auto";
+
+            // --- 2. DATA SOAL ---
+            const questions = [
+                { equation: "△ + 2 = 5", answer: 3 },
+                { equation: "△ + 6 = 8", answer: 2 },
+                { equation: "2△ + 3 = △ + 6", answer: 3 },
+                { equation: "2△ + 1 = 3△", answer: 1 },
+                { equation: "3 + 2△ = 7", answer: 2 },
+                { equation: "△ + 4 = 7", answer: 3 },
+                { equation: "3△ = 6", answer: 2 },
+                { equation: "△ + 7 = 10", answer: 3 },
+                { equation: "2△ + 1 = 7", answer: 3 },
+                { equation: "4△ + 3 = 7", answer: 1 }
+            ];
+
+            let currentQuestionIndex = 0;
+            const solvedQuestions = new Set();
+
+            // --- 3. DOM ELEMENTS ---
+            const questionDisplay = document.getElementById('question-display');
+            const questionNumber = document.getElementById('question-number');
+            const questionPills = document.getElementById('question-pills');
+            const scoreCount = document.getElementById('score-count');
+            const prevButton = document.getElementById('prev-question');
+            const nextButton = document.getElementById('next-question');
+            const answerInput = document.getElementById('answer');
+            const checkButton = document.getElementById('check-answer');
+            const feedback = document.getElementById('feedback');
+            
+            const leftPan = document.getElementById('left-pan');
+            const rightPan = document.getElementById('right-pan');
+            const leftPanHolder = document.getElementById('left-pan-holder');
+            const rightPanHolder = document.getElementById('right-pan-holder');
+            const beam = document.getElementById('beam');
+            const balanceStatus = document.getElementById('balance-status');
+            const balanceText = document.getElementById('balance-text');
+            const resetButton = document.getElementById('reset-scale');
+            
+            const weights = document.querySelectorAll('.weight');
+            const keypadBtns = document.querySelectorAll('.keypad-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const backspaceBtn = document.getElementById('backspace-btn');
+
+            // --- 4. NAVIGASI PILLS & TAMPILAN SOAL ---
+            function renderPills() {
+                questionPills.innerHTML = '';
+                questions.forEach((_, idx) => {
+                    const pill = document.createElement('button');
+                    pill.textContent = idx + 1;
+                    const isCurrent = idx === currentQuestionIndex;
+                    const isSolved = solvedQuestions.has(idx);
+
+                    let baseClass = "w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center ";
+                    if (isCurrent) {
+                        baseClass += "bg-indigo-600 text-white shadow-md shadow-indigo-500/30 scale-105 ring-2 ring-indigo-300";
+                    } else if (isSolved) {
+                        baseClass += "bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200";
+                    } else {
+                        baseClass += "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                    }
+
+                    pill.className = baseClass;
+                    pill.addEventListener('click', () => {
+                        currentQuestionIndex = idx;
+                        displayQuestion();
+                        resetScale();
+                    });
+                    questionPills.appendChild(pill);
+                });
+                scoreCount.textContent = solvedQuestions.size;
+            }
+
+            function displayQuestion() {
+                const question = questions[currentQuestionIndex];
+                questionDisplay.textContent = question.equation.replaceAll("x", "△");
+                questionNumber.textContent = `Soal ${currentQuestionIndex + 1} / ${questions.length}`;
+                answerInput.value = '';
+                feedback.classList.add('hidden');
+                
+                prevButton.disabled = currentQuestionIndex === 0;
+                nextButton.disabled = currentQuestionIndex === questions.length - 1;
+
+                renderPills();
+                updateScale();
+            }
+
+            prevButton.addEventListener('click', function() {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    displayQuestion();
+                    resetScale();
                 }
             });
-            document.getElementById("scoreText" + huruf(team)).textContent = score;
-        }
 
-        function cek(team) {
-            if (gameFinished) return;
-            const display = document.getElementById("display" + huruf(team));
-            const rawVal = display.value.trim();
-
-            if (rawVal === "" || rawVal === "-") {
-                triggerWrongFeedback(display);
-                return;
-            }
-
-            const nilai = Number(rawVal);
-
-            if (team === "merah") {
-                if (nilai === soal[indexMerah].jawaban) {
-                    merah++;
-                    sfxCorrect();
-                    triggerCorrectFeedback(display);
-                    moveBoat("boatMerahWrapper", "boatMerah", merah);
-                    updateProgressDots("merah", merah);
-                    nextSoal("merah");
-                } else {
-                    sfxWrong();
-                    triggerWrongFeedback(display);
+            nextButton.addEventListener('click', function() {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    displayQuestion();
+                    resetScale();
                 }
-            } else if (team === "biru") {
-                if (nilai === soal[indexBiru].jawaban) {
-                    biru++;
-                    sfxCorrect();
-                    triggerCorrectFeedback(display);
-                    moveBoat("boatBiruWrapper", "boatBiru", biru);
-                    updateProgressDots("biru", biru);
-                    nextSoal("biru");
+            });
+
+            // --- 5. PEMERIKSAAN JAWABAN & EFEK KONFETI ---
+            function checkUserAnswer() {
+                if (answerInput.value.trim() === '') {
+                    feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'animate-pop');
+                    feedback.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200', 'animate-shake');
+                    feedback.innerHTML = `
+                        <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <span>Masukkan angka jawaban terlebih dahulu!</span>
+                    `;
+                    setTimeout(() => feedback.classList.remove('animate-shake'), 400);
+                    return;
+                }
+
+                const userAnswer = parseInt(answerInput.value, 10);
+                const correctAnswer = questions[currentQuestionIndex].answer;
+
+                feedback.classList.remove('hidden', 'animate-pop', 'animate-shake');
+                void feedback.offsetWidth; // trigger reflow untuk restart animasi
+
+                if (userAnswer === correctAnswer) {
+                    soundBenar.currentTime = 0;
+                    soundBenar.play().catch(() => {});
+
+                    solvedQuestions.add(currentQuestionIndex);
+                    renderPills();
+                    launchConfetti();
+
+                    feedback.className = "mt-4 p-3.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 animate-pop";
+                    feedback.innerHTML = `
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>Hebat! Jawaban Anda benar (△ = ${correctAnswer}).</span>
+                    `;
                 } else {
-                    sfxWrong();
-                    triggerWrongFeedback(display);
+                    soundSalah.currentTime = 0;
+                    soundSalah.play().catch(() => {});
+
+                    feedback.className = "mt-4 p-3.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 bg-rose-50 text-rose-800 border border-rose-200 animate-shake";
+                    feedback.innerHTML = `
+                        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>Belum tepat. Gunakan timbangan untuk membantu menemukan nilai △!</span>
+                    `;
+                    answerInput.value = '';
                 }
             }
 
-            display.value = "";
+            checkButton.addEventListener('click', checkUserAnswer);
 
-            if (merah >= MAX_LANGKAH) {
-                gameFinished = true;
-                setTimeout(() => menang("Tim Merah Menang!", "merah"), 650);
-            } else if (biru >= MAX_LANGKAH) {
-                gameFinished = true;
-                setTimeout(() => menang("Tim Biru Menang!", "biru"), 650);
-            }
-        }
+            // --- 6. DRAG & DROP + TOUCH + QUICK ADD TIMBANGAN ---
+            let draggedWeight = null;
+            let touchStarted = false;
 
-        function triggerCorrectFeedback(inputEl) {
-            inputEl.classList.add("border-emerald-500", "bg-emerald-50");
-            setTimeout(() => {
-                inputEl.classList.remove("border-emerald-500", "bg-emerald-50");
-            }, 350);
-        }
-
-        function triggerWrongFeedback(inputEl) {
-            inputEl.classList.remove("anim-shake");
-            void inputEl.offsetWidth;
-            inputEl.classList.add("anim-shake", "border-rose-500", "bg-rose-50");
-            setTimeout(() => {
-                inputEl.classList.remove("anim-shake", "border-rose-500", "bg-rose-50");
-            }, 420);
-        }
-
-        function moveBoat(wrapperId, imgId, langkah) {
-            /* Persentase responsif dari titik start (2%) hingga tepat di garis finish (64%) */
-            const startPercent = 2;
-            const finishPercent = 64;
-            const clampedStep = Math.min(langkah, MAX_LANGKAH);
-            const posisiPercent = startPercent + ((finishPercent - startPercent) * clampedStep / MAX_LANGKAH);
-
-            const wrapper = document.getElementById(wrapperId);
-            const img = document.getElementById(imgId);
-            wrapper.style.left = posisiPercent + "%";
-
-            img.classList.remove("boat-boost");
-            void img.offsetWidth;
-            img.classList.add("boat-boost");
-        }
-
-        function menang(teks, team) {
-            sfxWin();
-            launchConfetti(team);
-            const winnerEl = document.getElementById("winner");
-            winnerEl.textContent = teks;
-            winnerEl.className = team === "merah"
-                ? "font-['Titan_One'] text-3xl sm:text-4xl text-red-600 mb-2 tracking-wide"
-                : "font-['Titan_One'] text-3xl sm:text-4xl text-blue-600 mb-2 tracking-wide";
-
-            const popup = document.getElementById("popup");
-            popup.classList.remove("hidden");
-            popup.classList.add("flex");
-        }
-
-        function resetGameState() {
-            merah = 0;
-            biru = 0;
-            gameFinished = false;
-
-            document.getElementById("boatMerahWrapper").style.left = "2%";
-            document.getElementById("boatBiruWrapper").style.left = "2%";
-
-            document.getElementById("displayMerah").value = "";
-            document.getElementById("displayBiru").value = "";
-
-            updateProgressDots("merah", 0);
-            updateProgressDots("biru", 0);
-
-            const popup = document.getElementById("popup");
-            popup.classList.add("hidden");
-            popup.classList.remove("flex");
-        }
-
-        function mainLagi() {
-            resetGameState();
-            kembaliKeMenu();
-        }
-
-        function kembaliKeMenu() {
-            resetGameState();
-            document.getElementById("battleArea").classList.add("hidden");
-            document.getElementById("battleArea").classList.remove("flex");
-            document.getElementById("homeBtn").classList.add("hidden");
-            document.getElementById("startScreen").classList.remove("hidden");
-        }
-
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            } else if (document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
-            }
-        }
-
-        document.addEventListener("fullscreenchange", () => {
-            const expand = document.getElementById("iconExpand");
-            const compress = document.getElementById("iconCompress");
-            if (document.fullscreenElement) {
-                expand.classList.add("hidden");
-                compress.classList.remove("hidden");
-            } else {
-                expand.classList.remove("hidden");
-                compress.classList.add("hidden");
-            }
-        });
-
-        function startGame() {
-            sfxClick();
-            let countdownNumber = 3;
-            const countdownDiv = document.getElementById("countdown");
-            const countdownText = document.getElementById("countdownText");
-
-            countdownDiv.classList.remove("hidden");
-            countdownDiv.classList.add("flex");
-            countdownText.textContent = countdownNumber;
-            countdownText.className = "font-['Titan_One'] text-[24vw] sm:text-[18vw] text-white drop-shadow-[0_10px_0_#0369a1] countdown-anim";
-            playTone(440, 0.15, 'sine', 0.08);
-
-            const interval = setInterval(() => {
-                countdownNumber--;
-                countdownText.classList.remove("countdown-anim");
-                void countdownText.offsetWidth;
-
-                if (countdownNumber > 0) {
-                    countdownText.textContent = countdownNumber;
-                    countdownText.classList.add("countdown-anim");
-                    playTone(440, 0.15, 'sine', 0.08);
-                } else if (countdownNumber === 0) {
-                    countdownText.textContent = "GO!";
-                    countdownText.className = "font-['Titan_One'] text-[24vw] sm:text-[18vw] text-amber-300 drop-shadow-[0_10px_0_#9a3412] countdown-anim";
-                    playTone(880, 0.3, 'triangle', 0.12);
-                } else {
-                    clearInterval(interval);
-                    countdownDiv.classList.add("hidden");
-                    countdownDiv.classList.remove("flex");
-
-                    document.getElementById("startScreen").classList.add("hidden");
-                    document.getElementById("battleArea").classList.remove("hidden");
-                    document.getElementById("battleArea").classList.add("flex");
-                    document.getElementById("homeBtn").classList.remove("hidden");
-
-                    resetGameState();
-                    generate();
-                }
-            }, 900);
-        }
-
-        /* ==========================================
-           EFEK KONFETI KEMENANGAN
-           ========================================== */
-        const confettiCanvas = document.getElementById("confetti-canvas");
-        const ctx = confettiCanvas.getContext("2d");
-        let confettiList = [];
-
-        function resizeCanvas() {
-            confettiCanvas.width = window.innerWidth;
-            confettiCanvas.height = window.innerHeight;
-        }
-        window.addEventListener("resize", resizeCanvas);
-        resizeCanvas();
-
-        function launchConfetti(team) {
-            const colors = team === "merah"
-                ? ["#dc2626", "#f59e0b", "#fb7185", "#ffffff", "#facc15"]
-                : ["#2563eb", "#0ea5e9", "#f59e0b", "#ffffff", "#38bdf8"];
-
-            for (let i = 0; i < 90; i++) {
-                confettiList.push({
-                    x: window.innerWidth / 2,
-                    y: window.innerHeight / 2,
-                    vx: (Math.random() - 0.5) * 18,
-                    vy: (Math.random() - 0.75) * 18,
-                    size: Math.random() * 8 + 4,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    rot: Math.random() * 360,
-                    vRot: (Math.random() - 0.5) * 12,
-                    alpha: 1
+            weights.forEach(weight => {
+                // Mouse Drag
+                weight.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', weight.dataset.weight);
+                    weight.style.opacity = '0.5';
                 });
+
+                weight.addEventListener('dragend', function() {
+                    weight.style.opacity = '1';
+                });
+
+                // Touch Drag (Tablet / IFP / Mobile)
+                weight.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    touchStarted = true;
+                    draggedWeight = weight.dataset.weight;
+                    weight.style.opacity = '0.5';
+                }, { passive: false });
+
+                weight.addEventListener('touchmove', function(e) {
+                    e.preventDefault();
+                    if (!touchStarted) return;
+
+                    const touch = e.touches[0];
+                    const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+
+                    leftPan.classList.remove('highlight');
+                    rightPan.classList.remove('highlight');
+
+                    if (elementBelow && (elementBelow === leftPan || leftPan.contains(elementBelow))) {
+                        leftPan.classList.add('highlight');
+                    } else if (elementBelow && (elementBelow === rightPan || rightPan.contains(elementBelow))) {
+                        rightPan.classList.add('highlight');
+                    }
+                }, { passive: false });
+
+                weight.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    if (!touchStarted) return;
+
+                    const touch = e.changedTouches[0];
+                    const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+
+                    leftPan.classList.remove('highlight');
+                    rightPan.classList.remove('highlight');
+                    weight.style.opacity = '1';
+
+                    let targetPan = null;
+                    if (elementBelow && (elementBelow === leftPan || leftPan.contains(elementBelow))) {
+                        targetPan = leftPan;
+                    } else if (elementBelow && (elementBelow === rightPan || rightPan.contains(elementBelow))) {
+                        targetPan = rightPan;
+                    }
+
+                    if (targetPan && draggedWeight) {
+                        addWeightToPan(targetPan, draggedWeight);
+                    }
+
+                    touchStarted = false;
+                    draggedWeight = null;
+                }, { passive: false });
+            });
+
+            // Tombol Tambah Cepat (+ Kiri / + Kanan)
+            document.querySelectorAll('[data-quick-add]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.dataset.quickAdd;
+                    const target = this.dataset.target === 'left' ? leftPan : rightPan;
+                    addWeightToPan(target, type);
+                });
+            });
+
+            // Fungsi Menambahkan Beban ke Piringan
+            function addWeightToPan(pan, weightType) {
+                // Batasi maksimal 24 beban per piringan agar tetap rapi
+                if (pan.children.length >= 24) return;
+
+                const newWeight = document.createElement('div');
+                newWeight.dataset.weight = weightType;
+                newWeight.title = "Klik untuk menghapus beban ini";
+
+                if (weightType === 'x') {
+                    newWeight.className = 'weight weight-x pan-weight-x weight-enter cursor-pointer';
+                    newWeight.innerHTML = `
+                        <img src="https://i.imgur.com/Labz1hK.png" alt="△" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <svg class="w-5 h-5 text-amber-500 hidden" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 3L2 20h20L12 3z"/>
+                        </svg>
+                    `;
+                } else {
+                    newWeight.className = 'weight weight-1 pan-weight-1 weight-enter cursor-pointer';
+                    newWeight.textContent = '1';
+                }
+
+                // Klik untuk menghapus beban dari piringan
+                newWeight.addEventListener('click', function() {
+                    newWeight.remove();
+                    updateScale();
+                });
+
+                pan.appendChild(newWeight);
+                updateScale();
             }
-            if (confettiList.length <= 90) {
-                animateConfetti();
+
+            // Drop Zone Events (Mouse)
+            [leftPan, rightPan].forEach(pan => {
+                pan.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    pan.classList.add('highlight');
+                });
+
+                pan.addEventListener('dragleave', function() {
+                    pan.classList.remove('highlight');
+                });
+
+                pan.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    pan.classList.remove('highlight');
+                    const weightType = e.dataTransfer.getData('text/plain');
+                    if (weightType) {
+                        addWeightToPan(pan, weightType);
+                    }
+                });
+            });
+
+            // Reset Timbangan
+            resetButton.addEventListener('click', resetScale);
+
+            function resetScale() {
+                leftPan.innerHTML = '';
+                rightPan.innerHTML = '';
+                updateScale();
             }
-        }
 
-        function animateConfetti() {
-            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-            for (let i = confettiList.length - 1; i >= 0; i--) {
-                const p = confettiList[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.38;
-                p.rot += p.vRot;
-                p.alpha -= 0.013;
+            // Hitung Kemiringan Timbangan (Bug matematika diperbaiki!)
+            function updateScale() {
+                const leftWeights = Array.from(leftPan.children);
+                const rightWeights = Array.from(rightPan.children);
 
-                ctx.save();
-                ctx.translate(p.x, p.y);
-                ctx.rotate((p.rot * Math.PI) / 180);
-                ctx.globalAlpha = Math.max(0, p.alpha);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-                ctx.restore();
+                const leftXCount = leftWeights.filter(w => w.dataset.weight === 'x').length;
+                const left1Count = leftWeights.filter(w => w.dataset.weight === '1').length;
+                const rightXCount = rightWeights.filter(w => w.dataset.weight === 'x').length;
+                const right1Count = rightWeights.filter(w => w.dataset.weight === '1').length;
 
-                if (p.alpha <= 0) {
-                    confettiList.splice(i, 1);
+                const currentAnswer = questions[currentQuestionIndex].answer;
+                const leftValue = (leftXCount * currentAnswer) + left1Count;
+                const rightValue = (rightXCount * currentAnswer) + right1Count;
+                const difference = leftValue - rightValue;
+
+                let angle = 0;
+                if (difference === 0) {
+                    angle = 0;
+                    balanceStatus.className = "px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all";
+                    balanceStatus.querySelector('span:first-child').className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                    balanceText.textContent = "Seimbang";
+                } else {
+                    const maxTilt = 14;
+                    const tiltAngle = Math.sign(difference) * Math.min(Math.abs(difference) * 2.8, maxTilt);
+                    angle = -tiltAngle; // Kiri lebih berat -> berputar berlawanan jarum jam (negatif)
+
+                    balanceStatus.className = "px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all";
+                    balanceStatus.querySelector('span:first-child').className = "w-2 h-2 rounded-full bg-amber-500";
+                    balanceText.textContent = difference > 0 ? "Berat di Kiri" : "Berat di Kanan";
+                }
+
+                beam.style.transform = `rotate(${angle}deg)`;
+                // Counter-rotate piringan agar posisi wadah tetap horizontal realistis
+                leftPanHolder.style.transform = `rotate(${-angle}deg)`;
+                rightPanHolder.style.transform = `rotate(${-angle}deg)`;
+            }
+
+            // --- 7. KEYPAD & KEYBOARD SUPPORT ---
+            keypadBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (answerInput.value.length < 4) {
+                        answerInput.value += this.dataset.number;
+                    }
+                });
+            });
+
+            clearBtn.addEventListener('click', function() {
+                answerInput.value = '';
+            });
+
+            backspaceBtn.addEventListener('click', function() {
+                answerInput.value = answerInput.value.slice(0, -1);
+            });
+
+            // Dukungan keyboard fisik
+            document.addEventListener('keydown', function(e) {
+                if (e.key >= '0' && e.key <= '9') {
+                    if (answerInput.value.length < 4) {
+                        answerInput.value += e.key;
+                    }
+                } else if (e.key === 'Backspace') {
+                    answerInput.value = answerInput.value.slice(0, -1);
+                } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
+                    answerInput.value = '';
+                } else if (e.key === 'Enter') {
+                    checkUserAnswer();
+                }
+            });
+
+            // --- 8. FULLSCREEN TOGGLE ---
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const iconExpand = document.getElementById('icon-expand');
+            const iconCompress = document.getElementById('icon-compress');
+
+            fullscreenBtn.addEventListener('click', function() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+
+            document.addEventListener('fullscreenchange', function() {
+                if (document.fullscreenElement) {
+                    iconExpand.classList.add('hidden');
+                    iconCompress.classList.remove('hidden');
+                } else {
+                    iconExpand.classList.remove('hidden');
+                    iconCompress.classList.add('hidden');
+                }
+            });
+
+            // --- 9. EFEK KONFETI RINGAN ---
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            const ctx = confettiCanvas.getContext('2d');
+            let confettiParticles = [];
+
+            function resizeCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function launchConfetti() {
+                const colors = ['#10b981', '#3b82f6', '#f59e0b', '#6366f1', '#ec4899'];
+                for (let i = 0; i < 65; i++) {
+                    confettiParticles.push({
+                        x: window.innerWidth / 2,
+                        y: window.innerHeight / 2,
+                        vx: (Math.random() - 0.5) * 14,
+                        vy: (Math.random() - 0.7) * 14,
+                        size: Math.random() * 7 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * 360,
+                        vRot: (Math.random() - 0.5) * 10,
+                        alpha: 1
+                    });
+                }
+                if (confettiParticles.length <= 65) {
+                    animateConfetti();
                 }
             }
-            if (confettiList.length > 0) {
-                requestAnimationFrame(animateConfetti);
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles.forEach((p, idx) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35; // gravitasi
+                    p.rotation += p.vRot;
+                    p.alpha -= 0.014;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+
+                    if (p.alpha <= 0) {
+                        confettiParticles.splice(idx, 1);
+                    }
+                });
+
+                if (confettiParticles.length > 0) {
+                    requestAnimationFrame(animateConfetti);
+                }
             }
-        }
+
+            // Inisialisasi awal
+            displayQuestion();
+        });
     </script>
 </body>
 </html>
