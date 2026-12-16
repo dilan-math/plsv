@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksplorasi Konkret: Bangun Ruang Sisi Datar (Pendekatan CPA)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & OrbitControls untuk Visualisasi 3D Manipulatif Virtual -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        /* Custom Range Slider untuk Buka-Tutup Jaring-Jaring */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            border: 3px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        #canvas-container {
+            touch-action: none;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        .badge-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-cubes text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight">GeoLab Concrete</h1>
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded-full border border-amber-200">
+                            Tahap 1: CONCRETE
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">Matematika SMP • Eksplorasi Benda Nyata Bangun Ruang Sisi Datar & Sisi Lengkung</p>
+                </div>
+            </div>
+
+            <!-- Skor & Lencana Gamifikasi -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span class="text-xs font-bold text-slate-500">Poin:</span>
+                    <span id="score-display" class="text-sm font-extrabold text-slate-800">0</span>
+                </div>
+                <button onclick="toggleGuideModal()" class="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-blue-200 transition">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Panduan CPA</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Navigasi 7 Bangun Ruang Utama (Sisi Datar & Sisi Lengkung) -->
+        <div class="bg-slate-50 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-2 overflow-x-auto py-2 no-scrollbar" aria-label="Tabs">
+                    <button onclick="selectShape('kubus')" id="tab-kubus" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm">
+                        <i class="fa-solid fa-cube"></i> 1. Kubus
+                    </button>
+                    <button onclick="selectShape('balok')" id="tab-balok" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                        <i class="fa-solid fa-box"></i> 2. Balok
+                    </button>
+                    <button onclick="selectShape('prisma')" id="tab-prisma" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                        <i class="fa-solid fa-campground"></i> 3. Prisma Segitiga
+                    </button>
+                    <button onclick="selectShape('limas')" id="tab-limas" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                        <i class="fa-solid fa-monument"></i> 4. Limas Segi Empat
+                    </button>
+                    <button onclick="selectShape('tabung')" id="tab-tabung" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                        <i class="fa-solid fa-database"></i> 5. Tabung
+                    </button>
+                    <button onclick="selectShape('kerucut')" id="tab-kerucut" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                        <i class="fa-solid fa-hat-wizard"></i> 6. Kerucut
+                    </button>
+                    <button onclick="selectShape('bola')" id="tab-bola" class="shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                        <i class="fa-solid fa-basketball"></i> 7. Bola
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Banner Konteks Benda Nyata (Concrete Context) -->
+        <div id="real-world-banner" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4">
+                <div id="real-world-icon" class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-dice"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Konteks Benda Nyata Sehari-hari</span>
+                    </div>
+                    <h2 id="real-world-title" class="text-lg font-extrabold text-slate-800">Kubus dalam Kehidupan Nyata: Dadu & Rubik's Cube</h2>
+                    <p id="real-world-desc" class="text-sm text-slate-600 mt-0.5">
+                        Pernahkah kamu memegang dadu permainan ular tangga atau kubus Rubik? Semua permukaannya berbentuk persegi yang sama besar! Mari kita manipulasi bentuk konkretnya secara langsung di bawah ini.
+                    </p>
+                </div>
+            </div>
+            <!-- Pilihan Objek Nyata Spesifik -->
+            <div class="flex items-center gap-2 shrink-0 bg-slate-50 p-1.5 rounded-xl border border-slate-200 w-full md:w-auto justify-center">
+                <span class="text-xs font-semibold text-slate-500 px-2">Tampilan Objek:</span>
+                <button onclick="setSkin('real')" id="btn-skin-real" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm border border-slate-200 transition">
+                    <i class="fa-solid fa-shapes mr-1"></i> Benda Nyata
+                </button>
+                <button onclick="setSkin('math')" id="btn-skin-math" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-border-all mr-1"></i> Model Geometri
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid Workspace: Kiri (Canvas 3D Interaktif) & Kanan (Kontrol Manipulatif & Mini-Lab) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Kolom Kiri: Stage Manipulatif Virtual 3D (7 kolom) -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                
+                <!-- Mode Manipulasi Tabs -->
+                <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-3 gap-1.5">
+                    <button onclick="setMode('elements')" id="mode-elements" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm transition">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                        <span>1. Sentuh Unsur</span>
+                    </button>
+                    <button onclick="setMode('unfold')" id="mode-unfold" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span>2. Buka Jaring</span>
+                    </button>
+                    <button onclick="setMode('cubes')" id="mode-cubes" class="mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-cubes-stacked"></i>
+                        <span>3. Susun Blok</span>
+                    </button>
+                </div>
+
+                <!-- Area Viewport 3D -->
+                <div class="relative bg-gradient-to-b from-slate-900 to-slate-800 rounded-2xl overflow-hidden shadow-lg border border-slate-700 h-[380px] sm:h-[450px]">
+                    <div id="canvas-container" class="w-full h-full"></div>
+
+                    <!-- Petunjuk Interaksi Overlay -->
+                    <div class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur-md text-slate-200 px-3 py-1.5 rounded-xl text-xs flex items-center gap-2 border border-slate-700/80 pointer-events-none">
+                        <i class="fa-solid fa-arrows-rotate text-blue-400"></i>
+                        <span>Geser layar untuk memutar 360° • Scroll/Cubit untuk zoom</span>
+                    </div>
+
+                    <!-- Tombol Reset Kamera -->
+                    <button onclick="resetCamera()" class="absolute top-3 right-3 bg-slate-900/75 hover:bg-slate-800 backdrop-blur-md text-white px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Reset Posisi Kamera">
+                        <i class="fa-solid fa-compress"></i> Reset Sudut
+                    </button>
+
+                    <!-- Toast Feedback Interaksi di dalam Canvas -->
+                    <div id="canvas-toast" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 bg-blue-600/95 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg border border-blue-400 whitespace-nowrap transition-all">
+                        <i class="fa-solid fa-circle-info mr-1.5"></i> <span id="canvas-toast-text">Klik bagian bangun ruang!</span>
+                    </div>
+                </div>
+
+                <!-- Panel Kontrol Khusus Sesuai Mode Aktif -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    
+                    <!-- KONTROL MODE 1: EKSPLORASI UNSUR -->
+                    <div id="ctrl-elements" class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-800">Eksplorasi Langsung Unsur Bangun</h3>
+                                <p class="text-xs text-slate-500">Klik langsung pada <strong>Sisi (bidang)</strong>, <strong>Rusuk (garis)</strong>, atau <strong>Titik Sudut (pojok)</strong> di model 3D di atas!</p>
+                            </div>
+                            <button onclick="clearHighlights()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Pilihan
+                            </button>
+                        </div>
+
+                        <!-- Filter / Highlight Cepat -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div onclick="highlightAllType('face')" class="cursor-pointer bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl p-3 text-center transition">
+                                <div class="text-xs font-bold text-blue-700 mb-1"><i class="fa-solid fa-square mr-1"></i> Sisi (Bidang)</div>
+                                <div class="text-xl font-black text-blue-900"><span id="count-faces-found">0</span> <span class="text-sm font-semibold text-blue-600">/ <span id="total-faces">6</span></span></div>
+                                <div class="text-[11px] text-blue-600 mt-1">Klik untuk sorot semua</div>
+                            </div>
+                            <div onclick="highlightAllType('edge')" class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-3 text-center transition">
+                                <div class="text-xs font-bold text-emerald-700 mb-1"><i class="fa-solid fa-minus mr-1"></i> Rusuk (Garis)</div>
+                                <div class="text-xl font-black text-emerald-900"><span id="count-edges-found">0</span> <span class="text-sm font-semibold text-emerald-600">/ <span id="total-edges">12</span></span></div>
+                                <div class="text-[11px] text-emerald-600 mt-1">Klik untuk sorot semua</div>
+                            </div>
+                            <div onclick="highlightAllType('vertex')" class="cursor-pointer bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl p-3 text-center transition">
+                                <div class="text-xs font-bold text-amber-700 mb-1"><i class="fa-solid fa-circle-dot mr-1"></i> Titik Sudut</div>
+                                <div class="text-xl font-black text-amber-900"><span id="count-vertices-found">0</span> <span class="text-sm font-semibold text-amber-600">/ <span id="total-vertices">8</span></span></div>
+                                <div class="text-[11px] text-amber-600 mt-1">Klik untuk sorot semua</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KONTROL MODE 2: BUKA & TUTUP JARING-JARING -->
+                    <div id="ctrl-unfold" class="hidden space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-800">Simulasi Buka & Tutup Jaring-Jaring</h3>
+                                <p class="text-xs text-slate-500">Geser slider untuk membentangkan bangun ruang 3D menjadi jaring-jaring bidang datar 2D.</p>
+                            </div>
+                            <span id="unfold-percent" class="px-3 py-1 bg-blue-100 text-blue-700 font-extrabold text-sm rounded-lg">0% Terbuka</span>
+                        </div>
+
+                        <div class="flex items-center gap-4 py-2">
+                            <button onclick="animateUnfold(0)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition shrink-0">
+                                <i class="fa-solid fa-cube mr-1"></i> Tutup Rapat (0%)
+                            </button>
+                            <input type="range" id="unfold-slider" min="0" max="100" value="0" oninput="onUnfoldSlider(this.value)" class="w-full">
+                            <button onclick="animateUnfold(100)" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shrink-0">
+                                <i class="fa-solid fa-expand mr-1"></i> Buka Penuh (100%)
+                            </button>
+                        </div>
+
+                        <div id="unfold-insight" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2.5">
+                            <i class="fa-solid fa-lightbulb text-amber-500 text-base mt-0.5"></i>
+                            <span id="unfold-insight-text">Amati bagaimana 6 persegi yang terhubung dapat dilipat membentuk kotak kubus yang tertutup rapat!</span>
+                        </div>
+                    </div>
+
+                    <!-- KONTROL MODE 3: SUSUN KUBUS SATUAN (UNIT CUBES BUILDER) -->
+                    <div id="ctrl-cubes" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-800" id="cubes-title">Susun Kubus Satuan (1 × 1 × 1)</h3>
+                                <p class="text-xs text-slate-500" id="cubes-subtitle">Tambahkan atau kurangi kubus satuan secara konkret untuk merasakan konsep isi (volume)!</p>
+                            </div>
+                            <div id="cubes-box-actions" class="flex items-center gap-2">
+                                <button onclick="resetUnitCubes()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition">
+                                    Kosong (0%)
+                                </button>
+                                <button onclick="fillHalfCubes()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-bold border border-blue-200 transition">
+                                    Setengah (50%)
+                                </button>
+                                <button onclick="fillMaxCubes()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">
+                                    Penuh (100%)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Kontrol Dimensi & Tambah/Kurang Blok -->
+                        <div id="cubes-interactive-panel" class="space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <div>
+                                    <label class="text-xs font-bold text-slate-600 block mb-1">Panjang (p): <span id="dim-p-val" class="text-blue-600">3</span></label>
+                                    <input type="range" id="dim-p" min="1" max="4" value="3" oninput="updateBoxDimensions()" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-600 block mb-1">Lebar (l): <span id="dim-l-val" class="text-blue-600">2</span></label>
+                                    <input type="range" id="dim-l" min="1" max="4" value="2" oninput="updateBoxDimensions()" class="w-full">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-600 block mb-1">Tinggi (t): <span id="dim-t-val" class="text-blue-600">2</span></label>
+                                    <input type="range" id="dim-t" min="1" max="4" value="2" oninput="updateBoxDimensions()" class="w-full">
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 bg-blue-50 border border-blue-200 p-3.5 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg" id="current-cubes-count">12</div>
+                                    <div>
+                                        <div class="text-xs font-bold text-blue-900">Jumlah Kubus Satuan Terpasang</div>
+                                        <div class="text-[11px] text-blue-700" id="cubes-layer-info">Terdiri dari 2 lapisan, tiap lapisan berisi 3 × 2 = 6 kubus satuan.</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="changeCubeCount(-1)" class="w-10 h-10 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-300 font-black text-lg shadow-sm transition flex items-center justify-center" title="Kurangi 1 Kubus Satuan">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </button>
+                                    <button onclick="changeCubeCount(1)" class="w-10 h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-lg shadow-sm transition flex items-center justify-center" title="Tambah 1 Kubus Satuan">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pesan khusus jika memilih Prisma/Limas di mode kubus satuan -->
+                        <div id="cubes-nonbox-msg" class="hidden bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-xs text-indigo-900 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="font-bold text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group text-indigo-600"></i> <span id="nonbox-title">Susun Lapisan Takaran Konkret</span>
+                                </div>
+                                <span id="fill-level-badge" class="px-2.5 py-0.5 bg-indigo-600 text-white font-extrabold rounded-full text-xs">100% Terisi</span>
+                            </div>
+                            <p id="nonbox-explanation" class="leading-relaxed">
+                                Pada bangun ruang ini, mari kita susun lapisan takaran isi secara bertahap dari dasar hingga puncak untuk memahami konsep volumenya secara konkret!
+                            </p>
+                            <div class="pt-1 flex items-center gap-3">
+                                <button onclick="stepNonBoxFill(-20)" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-indigo-200 font-black shadow-sm transition flex items-center justify-center shrink-0" title="Kurangi Lapisan">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <input type="range" id="fill-level-slider" min="0" max="100" step="10" value="100" oninput="updateNonBoxFill(this.value)" class="w-full">
+                                <button onclick="stepNonBoxFill(20)" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow-sm transition flex items-center justify-center shrink-0" title="Tambah Lapisan">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-indigo-200/70">
+                                <span id="fill-level-detail" class="font-semibold text-indigo-800">10 dari 10 lapisan terpasang</span>
+                                <div class="flex gap-1.5">
+                                    <button onclick="updateNonBoxFill(0)" id="btn-fill-0" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 transition">Kosong (0%)</button>
+                                    <button onclick="updateNonBoxFill(50)" id="btn-fill-50" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 transition">Setengah (50%)</button>
+                                    <button onclick="updateNonBoxFill(100)" id="btn-fill-100" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition">Penuh (100%)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Mini-Lab Tantangan Concrete & Penemuan Konsep (5 kolom) -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                
+                <!-- Kartu Misi / Tantangan Praktik Concrete -->
+                <div class="bg-white rounded-2xl border-2 border-indigo-100 shadow-sm overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3.5 flex items-center justify-between text-white">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-compass-drafting text-amber-300"></i>
+                            <h3 class="font-extrabold text-sm sm:text-base">Mini-Lab: Misi Eksplorasi Konkret</h3>
+                        </div>
+                        <span id="mission-progress-badge" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full">Misi 1 / 3</span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <div id="mission-card" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span id="mission-tag" class="px-2.5 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-md">Tantangan #1</span>
+                                <span id="mission-status" class="text-xs font-bold text-slate-400"><i class="fa-regular fa-circle"></i> Belum Selesai</span>
+                            </div>
+                            <h4 id="mission-title" class="font-extrabold text-slate-800 text-base">Temukan Semua Sisi Dadu!</h4>
+                            <p id="mission-desc" class="text-sm text-slate-600 leading-relaxed">
+                                Putar kubus 3D di sebelah kiri dan klik semua sisi perseginya hingga seluruh <strong>6 sisi</strong> terdeteksi.
+                            </p>
+                            
+                            <!-- Area Aksi / Input Jawaban Misi jika diperlukan -->
+                            <div id="mission-interactive-area" class="pt-1"></div>
+                        </div>
+
+                        <!-- Navigasi Misi -->
+                        <div class="flex items-center justify-between pt-1">
+                            <button onclick="prevMission()" id="btn-prev-mission" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 transition">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+                            </button>
+                            <button onclick="checkCurrentMission()" id="btn-check-mission" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+                                <i class="fa-solid fa-check mr-1"></i> Periksa Misi
+                            </button>
+                            <button onclick="nextMission()" id="btn-next-mission" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition">
+                                Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Catatan Penemuan Siswa (Observation Log) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-blue-600"></i> Lembar Pengamatan Konkret
+                        </h3>
+                        <span class="text-[11px] font-semibold text-slate-400">Terisi otomatis saat eksplorasi</span>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Sebelum menghafal rumus abstrak, catat apa yang kamu lihat dan sentuh secara nyata pada bangun <strong id="obs-shape-name" class="text-slate-700">Kubus</strong>:
+                    </p>
+
+                    <div class="overflow-hidden rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-bold">Unsur Bangun</th>
+                                    <th class="py-2.5 px-3 font-bold">Bentuk / Ciri Nyata</th>
+                                    <th class="py-2.5 px-3 font-bold text-center">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-blue-700">Sisi (Bidang)</td>
+                                    <td id="obs-face-desc" class="py-2.5 px-3 text-slate-600">6 buah persegi kongruen (sama besar)</td>
+                                    <td id="obs-face-count" class="py-2.5 px-3 font-extrabold text-center text-slate-800">6</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-emerald-700">Rusuk (Pertemuan Sisi)</td>
+                                    <td id="obs-edge-desc" class="py-2.5 px-3 text-slate-600">12 ruas garis sama panjang</td>
+                                    <td id="obs-edge-count" class="py-2.5 px-3 font-extrabold text-center text-slate-800">12</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-amber-700">Titik Sudut (Pojok)</td>
+                                    <td id="obs-vertex-desc" class="py-2.5 px-3 text-slate-600">8 titik pojok runcing</td>
+                                    <td id="obs-vertex-count" class="py-2.5 px-3 font-extrabold text-center text-slate-800">8</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Jembatan ke Tahap Pictorial & Abstract -->
+                    <div class="bg-gradient-to-r from-slate-50 to-blue-50 border border-blue-100 rounded-xl p-3.5 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-bridge text-xs"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-slate-800">Jembatan Pemahaman CPA:</h4>
+                            <p id="cpa-bridge-text" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                Karena jaring-jaring kubus terdiri dari <strong>6 persegi sama besar</strong>, maka luas seluruh permukaannya secara nyata adalah jumlah luas ke-6 persegi tersebut!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Panduan Pendekatan CPA -->
+    <div id="guide-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 badge-pop">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-lightbulb text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-800">Tentang Pendekatan CPA (Concrete)</h3>
+                </div>
+                <button onclick="toggleGuideModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+                <p>
+                    Pendekatan <strong>CPA (Concrete - Pictorial - Abstract)</strong> membantu siswa memahami matematika secara mendalam melalui 3 tahap:
+                </p>
+                <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl">
+                    <div class="font-extrabold text-amber-900">1. Tahap CONCRETE (Fokus Aplikasi Ini)</div>
+                    <p class="text-xs text-amber-800 mt-1">Siswa belajar dengan memanipulasi objek nyata atau alat peraga langsung (memutar benda, menyentuh sisi/rusuk, membentangkan jaring-jaring kardus, dan menyusun kubus satuan).</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl opacity-80">
+                    <div class="font-bold text-slate-700">2. Tahap PICTORIAL (Representasi Gambar)</div>
+                    <p class="text-xs text-slate-600 mt-1">Menggambar sketsa bangun ruang 2D di buku tulis untuk mewakili benda konkret.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl opacity-80">
+                    <div class="font-bold text-slate-700">3. Tahap ABSTRACT (Simbol & Rumus)</div>
+                    <p class="text-xs text-slate-600 mt-1">Menggunakan simbol aljabar seperti <em>V = p × l × t</em> atau <em>L = 6s²</em> setelah paham konsep konkretnya.</p>
+                </div>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button onclick="toggleGuideModal()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl transition">
+                    Mulai Eksplorasi!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ucapan Selamat Misi Selesai -->
+    <div id="celebration-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-200 space-y-4 badge-pop">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-inner">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Misi Berhasil!</span>
+                <h3 id="cel-title" class="text-xl font-black text-slate-800 mt-1">Hebat Sekali!</h3>
+                <p id="cel-desc" class="text-sm text-slate-600 mt-2">Kamu telah menyelesaikan eksplorasi konkret dengan tepat.</p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl py-2 px-4 inline-flex items-center gap-2 text-amber-800 font-bold text-sm">
+                <i class="fa-solid fa-star text-amber-500"></i> +50 Poin Eksplorasi
+            </div>
+            <div>
+                <button onclick="closeCelebration()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition">
+                    Lanjutkan Eksplorasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATA KURIKULUM & KONTEKS CONCRETE UNTUK 4 BANGUN RUANG SISI DATAR
+        // =========================================================================
+        const SHAPES_DATA = {
+            kubus: {
+                name: "Kubus",
+                realTitle: "Kubus dalam Kehidupan Nyata: Dadu & Rubik's Cube",
+                realDesc: "Pernahkah kamu memegang dadu permainan atau kubus Rubik? Semua sisinya berbentuk persegi yang sama besar! Sentuh setiap bagiannya untuk membuktikan.",
+                realIcon: "fa-dice",
+                facesCount: 6,
+                edgesCount: 12,
+                verticesCount: 8,
+                obsFace: "6 buah persegi kongruen (sama besar)",
+                obsEdge: "12 ruas garis sama panjang",
+                obsVertex: "8 titik pojok runcing",
+                unfoldInsight: "Amati bagaimana 6 buah persegi yang saling terhubung dapat dilipat membentuk kotak kubus yang tertutup rapat!",
+                bridgeText: "Karena jaring-jaring kubus tersusun dari 6 persegi yang sama besar, luas seluruh permukaannya secara nyata adalah 6 kali luas satu persegi!",
+                missions: [
+                    {
+                        id: "k1",
+                        title: "Sentuh & Hitung Semua Sisi Dadu",
+                        desc: "Putar model 3D di kiri dan klik setiap bidang permukaannya hingga semua 6 sisi kubus terdeteksi.",
+                        type: "find_faces",
+                        target: 6
+                    },
+                    {
+                        id: "k2",
+                        title: "Bentangkan Jaring-Jaring Kardus Kubus",
+                        desc: "Pindah ke tab '2. Buka Jaring', lalu geser slider hingga 100% terbuka untuk melihat bentuk jaring-jaring kubus.",
+                        type: "unfold_100"
+                    },
+                    {
+                        id: "k3",
+                        title: "Susun Kubus Besar dari 8 Kubus Satuan",
+                        desc: "Pindah ke tab '3. Susun Blok', atur ukuran p=2, l=2, t=2 dan pastikan terpasang tepat 8 kubus satuan!",
+                        type: "build_cubes",
+                        targetCount: 8
+                    }
+                ]
+            },
+            balok: {
+                name: "Balok",
+                realTitle: "Balok dalam Kehidupan Nyata: Kotak Sepatu & Akuarium",
+                realDesc: "Perhatikan kotak sepatu, batu bata, atau akuarium di rumahmu! Berbeda dengan kubus, balok memiliki ukuran panjang, lebar, dan tinggi yang berbeda.",
+                realIcon: "fa-box-open",
+                facesCount: 6,
+                edgesCount: 12,
+                verticesCount: 8,
+                obsFace: "3 pasang sisi persegi panjang berhadapan sama besar",
+                obsEdge: "12 rusuk (4 panjang, 4 lebar, 4 tinggi)",
+                obsVertex: "8 titik pojok runcing",
+                unfoldInsight: "Perhatikan warna sisi yang berhadapan pada jaring-jaring balok: sisi atas-bawah, depan-belakang, dan kiri-kanan selalu sama besar!",
+                bridgeText: "Dari jaring-jaring balok terlihat ada 3 pasang persegi panjang yang sama besar. Itulah mengapa luas permukaannya menjumlahkan ketiga pasang sisi tersebut!",
+                missions: [
+                    {
+                        id: "b1",
+                        title: "Temukan Semua 12 Rusuk Kotak Sepatu",
+                        desc: "Pada tab '1. Sentuh Unsur', klik garis-garis tepi (rusuk) pada balok hingga 12 rusuk terdeteksi (atau klik kartu Rusuk untuk mengamatinya).",
+                        type: "find_edges",
+                        target: 12
+                    },
+                    {
+                        id: "b2",
+                        title: "Rakit Balok Isi 12 Kubus Satuan",
+                        desc: "Masuk ke tab '3. Susun Blok', atur dimensi p=3, l=2, t=2 dan susun tepat 12 kubus satuan hingga membentuk balok padat!",
+                        type: "build_cubes",
+                        targetCount: 12
+                    },
+                    {
+                        id: "b3",
+                        title: "Buka Jaring-Jaring Kotak Kemasan",
+                        desc: "Buka jaring-jaring balok pada tab '2. Buka Jaring' hingga 100% dan amati pasangan sisi yang sama besar.",
+                        type: "unfold_100"
+                    }
+                ]
+            },
+            prisma: {
+                name: "Prisma Segitiga",
+                realTitle: "Prisma Segitiga: Tenda Kemah & Kemasan Cokelat",
+                realDesc: "Ingat bentuk tenda pramuka atau kemasan cokelat Toblerone? Bangun ini memiliki alas dan atap berbentuk segitiga yang sejajar dan sama besar.",
+                realIcon: "fa-campground",
+                facesCount: 5,
+                edgesCount: 9,
+                verticesCount: 6,
+                obsFace: "2 sisi segitiga (alas & tutup) + 3 sisi tegak persegi panjang",
+                obsEdge: "9 rusuk (6 rusuk alas/tutup, 3 rusuk tegak)",
+                obsVertex: "6 titik sudut",
+                unfoldInsight: "Saat tenda prisma dibentangkan menjadi jaring-jaring, terlihat 3 persegi panjang di tengah yang diapit oleh 2 segitiga!",
+                bridgeText: "Jaring-jaring prisma segitiga terdiri dari 2 segitiga (alas & atap) serta 3 persegi panjang sebagai selimutnya.",
+                missions: [
+                    {
+                        id: "p1",
+                        title: "Hitung Titik Sudut Tenda Prisma",
+                        desc: "Putar model tenda prisma di tab '1. Sentuh Unsur' dan temukan ke-6 titik sudut (pojok) pada kedua ujung segitiganya.",
+                        type: "find_vertices",
+                        target: 6
+                    },
+                    {
+                        id: "p2",
+                        title: "Bentangkan Jaring-Jaring Tenda",
+                        desc: "Buka tab '2. Buka Jaring' dan geser slider sampai 100% untuk melihat susunan 2 segitiga dan 3 persegi panjang.",
+                        type: "unfold_100"
+                    },
+                    {
+                        id: "p3",
+                        title: "Eksplorasi Seluruh 5 Sisi Prisma",
+                        desc: "Sentuh kelima bidang sisi prisma (2 segitiga dan 3 persegi panjang) pada tab '1. Sentuh Unsur'.",
+                        type: "find_faces",
+                        target: 5
+                    }
+                ]
+            },
+            limas: {
+                name: "Limas Segi Empat",
+                realTitle: "Limas Segi Empat: Piramida Mesir & Atap Rumah Limasan",
+                realDesc: "Lihatlah kemegahan Piramida Giza atau atap rumah tradisional Limasan! Alasnya berbentuk segi empat, sedangkan sisi-sisi tegaknya meruncing bertemu di satu titik puncak.",
+                realIcon: "fa-monument",
+                facesCount: 5,
+                edgesCount: 8,
+                verticesCount: 5,
+                obsFace: "1 sisi alas segi empat + 4 sisi tegak segitiga",
+                obsEdge: "8 rusuk (4 rusuk alas, 4 rusuk tegak menuju puncak)",
+                obsVertex: "5 titik sudut (4 di alas + 1 titik puncak)",
+                unfoldInsight: "Ketika piramida dibuka menjadi jaring-jaring, bentuknya menyerupai bintang dengan 1 persegi di tengah dan 4 segitiga di sekelilingnya!",
+                bridgeText: "Dari jaring-jaring limas segi empat, jelas terlihat luas permukaannya adalah gabungan dari 1 luas alas persegi dan 4 luas segitiga sisi tegak.",
+                missions: [
+                    {
+                        id: "l1",
+                        title: "Temukan Titik Puncak & 4 Sudut Alas",
+                        desc: "Klik ke-5 titik sudut pada piramida limas di tab '1. Sentuh Unsur', termasuk 1 titik puncak di bagian paling atas!",
+                        type: "find_vertices",
+                        target: 5
+                    },
+                    {
+                        id: "l2",
+                        title: "Buka Piramida Menjadi Jaring Bintang",
+                        desc: "Pindah ke tab '2. Buka Jaring' dan geser slider hingga 100% untuk melihat 1 alas persegi dikelilingi 4 segitiga.",
+                        type: "unfold_100"
+                    },
+                    {
+                        id: "l3",
+                        title: "Deteksi Semua 8 Rusuk Piramida",
+                        desc: "Sentuh 4 rusuk alas dan 4 rusuk miring yang menuju puncak hingga semua 8 rusuk terdeteksi.",
+                        type: "find_edges",
+                        target: 8
+                    }
+                ]
+            },
+            tabung: {
+                name: "Tabung",
+                realTitle: "Tabung dalam Kehidupan Nyata: Kaleng Minuman & Drum",
+                realDesc: "Perhatikan kaleng susu, kaleng soda, atau celengan silinder! Tabung memiliki 2 bidang datar berbentuk lingkaran (alas & tutup) serta 1 bidang lengkung sebagai selimut.",
+                realIcon: "fa-database",
+                facesCount: 3,
+                edgesCount: 2,
+                verticesCount: 0,
+                obsFace: "2 sisi datar lingkaran (alas & tutup) + 1 sisi lengkung (selimut)",
+                obsEdge: "2 rusuk lengkung melingkar (tanpa rusuk lurus)",
+                obsVertex: "0 titik sudut (tidak memiliki pojok runcing)",
+                unfoldInsight: "Ajaib! Saat selimut kaleng tabung dibuka dan dibentangkan, sisi lengkungnya berubah menjadi sebuah PERSEGI PANJANG yang lebarnya sama dengan keliling lingkaran!",
+                bridgeText: "Jaring-jaring tabung tersusun dari 2 lingkaran dan 1 persegi panjang (selimut) dengan panjang = keliling lingkaran (2πr) dan lebar = tinggi tabung (t).",
+                missions: [
+                    {
+                        id: "t1",
+                        title: "Sentuh 3 Sisi Kaleng Tabung",
+                        desc: "Putar kaleng tabung di tab '1. Sentuh Unsur' dan klik sisi tutup atas, alas bawah, serta selimut lengkungnya hingga semua 3 sisi terdeteksi.",
+                        type: "find_faces",
+                        target: 3
+                    },
+                    {
+                        id: "t2",
+                        title: "Bentangkan Selimut Tabung Jadi Persegi Panjang",
+                        desc: "Pindah ke tab '2. Buka Jaring', lalu geser slider hingga 100% terbuka untuk melihat selimut tabung membentang datar!",
+                        type: "unfold_100"
+                    },
+                    {
+                        id: "t3",
+                        title: "Temukan 2 Rusuk Lengkung Tabung",
+                        desc: "Pada tab '1. Sentuh Unsur', klik kedua garis lingkaran pertemuan tutup & alas tabung (ingat: tabung punya 0 titik sudut!).",
+                        type: "find_edges",
+                        target: 2
+                    }
+                ]
+            },
+            kerucut: {
+                name: "Kerucut",
+                realTitle: "Kerucut dalam Kehidupan Nyata: Topi Ulang Tahun & Nasi Tumpeng",
+                realDesc: "Ingat topi kerucut pesta, cone es krim, atau nasi tumpeng? Kerucut memiliki 1 alas lingkaran, 1 selimut lengkung yang meruncing, dan 1 titik puncak!",
+                realIcon: "fa-hat-wizard",
+                facesCount: 2,
+                edgesCount: 1,
+                verticesCount: 1,
+                obsFace: "1 sisi alas lingkaran + 1 sisi lengkung (selimut kerucut)",
+                obsEdge: "1 rusuk lengkung berbentuk lingkaran pada alas",
+                obsVertex: "1 titik puncak (ujung runcing di atas)",
+                unfoldInsight: "Ketika topi kerucut digunting lurus dari tepi alas ke puncak lalu dibuka, selimutnya berbentuk JURING LINGKARAN (potongan kue pizza)!",
+                bridgeText: "Jaring-jaring kerucut terdiri dari 1 lingkaran alas dan 1 juring lingkaran dengan jari-jari sama dengan garis pelukis (s).",
+                missions: [
+                    {
+                        id: "kc1",
+                        title: "Temukan Titik Puncak & Rusuk Lingkaran",
+                        desc: "Pada tab '1. Sentuh Unsur', klik titik puncak runcing di bagian atas kerucut serta 1 rusuk melingkar di bagian alasnya.",
+                        type: "find_vertices",
+                        target: 1
+                    },
+                    {
+                        id: "kc2",
+                        title: "Buka Topi Kerucut Jadi Juring Lingkaran",
+                        desc: "Masuk ke tab '2. Buka Jaring' dan geser slider sampai 100% untuk melihat selimut kerucut membentang menjadi juring lingkaran!",
+                        type: "unfold_100"
+                    },
+                    {
+                        id: "kc3",
+                        title: "Deteksi Kedua Sisi Kerucut",
+                        desc: "Sentuh sisi selimut melengkung dan sisi alas lingkaran pada tab '1. Sentuh Unsur' hingga kedua sisinya terdeteksi.",
+                        type: "find_faces",
+                        target: 2
+                    }
+                ]
+            },
+            bola: {
+                name: "Bola",
+                realTitle: "Bola dalam Kehidupan Nyata: Bola Basket, Kelereng & Globe",
+                realDesc: "Peganglah bola basket atau kelereng! Bola adalah bangun ruang yang sepenuhnya dibatasi oleh satu sisi lengkung sempurna tanpa rusuk dan tanpa titik sudut.",
+                realIcon: "fa-basketball",
+                facesCount: 1,
+                edgesCount: 0,
+                verticesCount: 0,
+                obsFace: "1 sisi lengkung tertutup penuh (kulit bola)",
+                obsEdge: "0 rusuk (permukaan mulus tanpa lipatan garis)",
+                obsVertex: "0 titik sudut (tidak memiliki pojok sama sekali)",
+                unfoldInsight: "Bola tidak bisa dibentangkan menjadi bidang datar sempurna tanpa merobeknya (seperti mengupas kulit jeruk). Simulasi ini membuka 8 irisan kulit bola!",
+                bridgeText: "Luas kulit 1 buah bola secara konkret ternyata setara dengan luas 4 buah lingkaran yang memiliki jari-jari sama dengan bola tersebut (L = 4πr²).",
+                missions: [
+                    {
+                        id: "bl1",
+                        title: "Sentuh Satu-Satunya Sisi Lengkung Bola",
+                        desc: "Putar bola 3D di tab '1. Sentuh Unsur' dan klik permukaan kulit bolanya. Amati bahwa bola hanya punya 1 sisi, 0 rusuk, dan 0 titik sudut!",
+                        type: "find_faces",
+                        target: 1
+                    },
+                    {
+                        id: "bl2",
+                        title: "Kupas Irisan Kulit Bola (Jaring Pendekatan)",
+                        desc: "Buka tab '2. Buka Jaring' dan geser slider hingga 100% untuk melihat bagaimana kulit bola dikupas menjadi 8 irisan seperti kulit jeruk.",
+                        type: "unfold_100"
+                    },
+                    {
+                        id: "bl3",
+                        title: "Uji Takaran Isi Setengah & Penuh Bola",
+                        desc: "Pindah ke tab '3. Susun Blok' (Takaran Konkret), lalu atur penggeser takaran isi menjadi 50% (belahan bola) atau 100% penuh!",
+                        type: "fill_check"
+                    }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 2. STATE APLIKASI
+        // =========================================================================
+        let currentShape = 'kubus';
+        let currentMode = 'elements'; // 'elements' | 'unfold' | 'cubes'
+        let currentSkin = 'real';     // 'real' | 'math'
+        let score = 0;
+        let completedMissions = new Set();
+        let currentMissionIdx = 0;
+
+        // Tracking unsur yang sudah diklik siswa
+        let foundElements = {
+            faces: new Set(),
+            edges: new Set(),
+            vertices: new Set()
+        };
+
+        // State Kubus Satuan & Takaran Isi
+        let boxDims = { p: 3, l: 2, t: 2 };
+        let activeCubeCount = 12;
+        let nonBoxFillPercent = 100;
+
+        // =========================================================================
+        // 3. SETUP THREE.JS (MESIN 3D MANIPULATIF INTERAKTIF)
+        // =========================================================================
+        let scene, camera, renderer, controls, rootGroup;
+        let interactableMeshes = []; // Untuk raycasting klik unsur
+        let unfoldHinges = [];       // Untuk animasi buka-tutup jaring-jaring
+        let customUnfoldUpdater = null; // Updater khusus untuk jaring sisi lengkung (tabung, kerucut, bola)
+        let raycaster = new THREE.Raycaster();
+        let mouse = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(4.5, 4.2, 6.2);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // OrbitControls untuk kontrol rotasi, pan, dan zoom 360 derajat yang mulus
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.minDistance = 3.5;
+            controls.maxDistance = 16;
+            controls.target.set(0, 0.3, 0);
+
+            // Pencahayaan Studio Cerah & Ramah Mata
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.75);
+            dirLight1.position.set(6, 12, 8);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.4);
+            dirLight2.position.set(-6, 4, -6);
+            scene.add(dirLight2);
+
+            // Grid lantai referensi ruang konkret tepat di y = 0
+            const gridHelper = new THREE.GridHelper(12, 12, 0x475569, 0x1e293b);
+            gridHelper.position.y = 0;
+            scene.add(gridHelper);
+
+            rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            setupCanvasEvents(renderer.domElement);
+            window.addEventListener('resize', onWindowResize);
+
+            buildCurrentScene();
+            animate();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // Deteksi klik tunggal vs geser OrbitControls
+        function setupCanvasEvents(dom) {
+            dom.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (dist < 6) {
+                    handleCanvasClick(e);
+                }
+            });
+        }
+
+        function resetCamera() {
+            camera.position.set(4.5, 4.2, 6.2);
+            controls.target.set(0, 0.3, 0);
+            controls.update();
+        }
+
+        // =========================================================================
+        // 4. GENERATOR TEKSTUR BENDA NYATA (CANVAS PROCEDURAL TEXTURES)
+        // =========================================================================
+        function createRealTexture(type, faceIndex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            if (type === 'kubus') {
+                // Tekstur Dadu Putih Gading dengan Titik (Pips)
+                ctx.fillStyle = '#fffbeb';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 12;
+                ctx.strokeRect(6, 6, 244, 244);
+
+                const pipsMap = [
+                    [[128, 128]], // 1
+                    [[70, 70], [186, 186]], // 2
+                    [[65, 65], [128, 128], [191, 191]], // 3
+                    [[70, 70], [186, 70], [70, 186], [186, 186]], // 4
+                    [[70, 70], [186, 70], [128, 128], [70, 186], [186, 186]], // 5
+                    [[75, 60], [181, 60], [75, 128], [181, 128], [75, 196], [181, 196]] // 6
+                ];
+                const dots = pipsMap[faceIndex % 6];
+                ctx.fillStyle = (faceIndex % 6 === 0 || faceIndex % 6 === 3) ? '#dc2626' : '#1e293b';
+                dots.forEach(([x, y]) => {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            } else if (type === 'balok') {
+                // Tekstur Kardus Kotak Sepatu Cokelat Rapi dengan Garis Lipatan
+                ctx.fillStyle = '#d9a066';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(5, 5, 246, 246);
+                // Label kotak sepatu
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(48, 88, 160, 80);
+                ctx.fillStyle = '#78350f';
+                ctx.font = 'bold 22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('KOTAK SEPATU', 128, 125);
+                ctx.font = '14px sans-serif';
+                ctx.fillText('Sisi #' + (faceIndex + 1), 128, 150);
+            } else if (type === 'prisma') {
+                // Tekstur Kain Tenda Kemah (Oranye & Krem)
+                ctx.fillStyle = faceIndex < 2 ? '#ea580c' : '#f97316';
+                ctx.fillRect(0, 0, 256, 256);
+
+                if (faceIndex < 2) {
+                    // Tekstur khusus bidang Segitiga (faceIndex 0 & 1): bingkai & jahitan berbentuk segitiga
+                    ctx.strokeStyle = '#7c2d12';
+                    ctx.lineWidth = 10;
+                    ctx.beginPath();
+                    ctx.moveTo(6, 250);
+                    ctx.lineTo(250, 250);
+                    ctx.lineTo(128, 10);
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    // Garis jahitan tenda segitiga & resleting pintu tengah
+                    ctx.setLineDash([10, 7]);
+                    ctx.strokeStyle = '#ffedd5';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(28, 236);
+                    ctx.lineTo(228, 236);
+                    ctx.lineTo(128, 38);
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    // Garis bukaan pintu tenda di tengah segitiga
+                    ctx.beginPath();
+                    ctx.moveTo(128, 38);
+                    ctx.lineTo(128, 236);
+                    ctx.stroke();
+                } else {
+                    // Tekstur sisi persegi panjang tenda
+                    ctx.strokeStyle = '#7c2d12';
+                    ctx.lineWidth = 10;
+                    ctx.strokeRect(5, 5, 246, 246);
+                    ctx.setLineDash([12, 8]);
+                    ctx.strokeStyle = '#ffedd5';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(22, 22, 212, 212);
+                }
+            } else if (type === 'limas') {
+                // Tekstur Batu Piramida Mesir (Bata Pasir Emas)
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = '#a16207';
+                ctx.lineWidth = 4;
+                for (let y = 0; y < 256; y += 32) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(256, y);
+                    ctx.stroke();
+                    const offset = (y / 32) % 2 === 0 ? 0 : 32;
+                    for (let x = offset; x < 256; x += 64) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x, y + 32);
+                        ctx.stroke();
+                    }
+                }
+            } else if (type === 'tabung') {
+                if (faceIndex < 2) {
+                    // Tutup & Alas Kaleng Logam Perak dengan Alur Melingkar
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(0, 0, 256, 256);
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 10;
+                    ctx.beginPath();
+                    ctx.arc(128, 128, 118, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(128, 128, 92, 0, Math.PI * 2);
+                    ctx.stroke();
+                    // Tab pembuka kaleng di sisi atas (faceIndex === 0)
+                    if (faceIndex === 0) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.beginPath();
+                        ctx.ellipse(128, 95, 22, 34, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.beginPath();
+                        ctx.arc(128, 82, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // Label Kaleng Minuman Segar (Merah & Putih)
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(0, 0, 256, 256);
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(0, 20, 256, 22);
+                    ctx.fillRect(0, 214, 256, 22);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = 'bold 34px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SODA', 128, 122);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.fillText('TABUNG KONKRET', 128, 152);
+                }
+            } else if (type === 'kerucut') {
+                if (faceIndex === 0) {
+                    // Alas lingkaran topi pesta
+                    ctx.fillStyle = '#ede9fe';
+                    ctx.fillRect(0, 0, 256, 256);
+                    ctx.strokeStyle = '#7c3aed';
+                    ctx.lineWidth = 12;
+                    ctx.beginPath();
+                    ctx.arc(128, 128, 116, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    // Selimut Topi Ulang Tahun Polkadot & Garis Warna-warni
+                    ctx.fillStyle = '#7c3aed';
+                    ctx.fillRect(0, 0, 256, 256);
+                    const dotColors = ['#fde047', '#38bdf8', '#fb7185', '#4ade80'];
+                    for (let y = 24; y < 256; y += 44) {
+                        for (let x = 24; x < 256; x += 44) {
+                            ctx.fillStyle = dotColors[(x + y) % dotColors.length];
+                            ctx.beginPath();
+                            ctx.arc(x, y, 10, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(0, 224, 256, 32);
+                }
+            } else if (type === 'bola') {
+                // Tekstur Bola Basket Klasik (Oranye dengan Garis Alur Hitam)
+                ctx.fillStyle = '#ea580c';
+                ctx.fillRect(0, 0, 256, 256);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 8;
+                // Garis khatulistiwa & meridian
+                ctx.beginPath();
+                ctx.moveTo(0, 128);
+                ctx.lineTo(256, 128);
+                ctx.moveTo(128, 0);
+                ctx.lineTo(128, 256);
+                ctx.stroke();
+                // Garis lengkung khas bola basket
+                ctx.beginPath();
+                ctx.arc(0, 128, 95, -Math.PI / 2, Math.PI / 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(256, 128, 95, Math.PI / 2, -Math.PI / 2);
+                ctx.stroke();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            return tex;
+        }
+
+        // =========================================================================
+        // 5. PEMBANGUN MODEL 3D UNTUK SETIAP MODE (UNSUR, JARING-JARING, KUBUS SATUAN)
+        // =========================================================================
+        function clearRootGroup() {
+            while (rootGroup.children.length > 0) {
+                rootGroup.remove(rootGroup.children[0]);
+            }
+            interactableMeshes = [];
+            unfoldHinges = [];
+            customUnfoldUpdater = null;
+        }
+
+        function buildCurrentScene() {
+            clearRootGroup();
+            if (currentMode === 'elements') {
+                buildElementsModel();
+            } else if (currentMode === 'unfold') {
+                buildUnfoldModel();
+            } else if (currentMode === 'cubes') {
+                buildUnitCubesModel();
+            }
+        }
+
+        // --- A. MODEL MODE 1: EKSPLORASI UNSUR (SISI, RUSUK, TITIK SUDUT) ---
+        function buildElementsModel() {
+            const mathColors = [0x3b82f6, 0x60a5fa, 0x2563eb, 0x93c5fd, 0x1d4ed8, 0x38bdf8];
+
+            if (currentShape === 'kubus' || currentShape === 'balok') {
+                const w = currentShape === 'kubus' ? 2.2 : 3.0;
+                const h = currentShape === 'kubus' ? 2.2 : 1.6;
+                const d = currentShape === 'kubus' ? 2.2 : 2.0;
+                const cy = h / 2; // Alas tepat menyentuh lantai y = 0
+
+                // 6 Sisi terpisah agar bisa diklik satu per satu
+                const faceSpecs = [
+                    { pos: [w/2, cy, 0], rot: [0, Math.PI/2, 0], size: [d, h], name: "Sisi Kanan" },
+                    { pos: [-w/2, cy, 0], rot: [0, -Math.PI/2, 0], size: [d, h], name: "Sisi Kiri" },
+                    { pos: [0, h, 0], rot: [-Math.PI/2, 0, 0], size: [w, d], name: "Sisi Atas (Tutup)" },
+                    { pos: [0, 0, 0], rot: [Math.PI/2, 0, 0], size: [w, d], name: "Sisi Bawah (Alas)" },
+                    { pos: [0, cy, d/2], rot: [0, 0, 0], size: [w, h], name: "Sisi Depan" },
+                    { pos: [0, cy, -d/2], rot: [0, Math.PI, 0], size: [w, h], name: "Sisi Belakang" }
+                ];
+
+                faceSpecs.forEach((f, idx) => {
+                    const geom = new THREE.PlaneGeometry(f.size[0], f.size[1]);
+                    const isFound = foundElements.faces.has(idx);
+                    const mat = new THREE.MeshStandardMaterial({
+                        map: currentSkin === 'real' ? createRealTexture(currentShape, idx) : null,
+                        color: isFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : mathColors[idx]),
+                        emissive: isFound ? 0x1d4ed8 : 0x000000,
+                        emissiveIntensity: isFound ? 0.45 : 0,
+                        side: THREE.DoubleSide,
+                        roughness: 0.4
+                    });
+                    const mesh = new THREE.Mesh(geom, mat);
+                    mesh.position.set(...f.pos);
+                    mesh.rotation.set(...f.rot);
+                    mesh.userData = { type: 'face', index: idx, label: `${f.name} (Sisi ke-${idx + 1})` };
+                    rootGroup.add(mesh);
+                    interactableMeshes.push(mesh);
+                });
+
+                // 8 Titik Sudut
+                const corners = [];
+                [-w/2, w/2].forEach(x => {
+                    [0, h].forEach(y => {
+                        [-d/2, d/2].forEach(z => {
+                            corners.push(new THREE.Vector3(x, y, z));
+                        });
+                    });
+                });
+                addVerticesAndEdgesFromPoints(corners, [
+                    [0,1],[2,3],[4,5],[6,7], // 4 rusuk z
+                    [0,2],[1,3],[4,6],[5,7], // 4 rusuk y
+                    [0,4],[1,5],[2,6],[3,7]  // 4 rusuk x
+                ]);
+
+            } else if (currentShape === 'prisma') {
+                // Prisma Segitiga Sama Sisi (Tenda Kemah) berdiri kokoh di y = 0
+                const s = 2.2;
+                const len = 3.0;
+                const hTri = s * Math.sqrt(3) / 2;
+
+                // 6 Titik Sudut (3 depan di z = +len/2, 3 belakang di z = -len/2)
+                const p0 = new THREE.Vector3(-s/2, 0, len/2);
+                const p1 = new THREE.Vector3(s/2, 0, len/2);
+                const p2 = new THREE.Vector3(0, hTri, len/2);
+                const p3 = new THREE.Vector3(-s/2, 0, -len/2);
+                const p4 = new THREE.Vector3(s/2, 0, -len/2);
+                const p5 = new THREE.Vector3(0, hTri, -len/2);
+
+                const facesTris = [
+                    { pts: [p0, p1, p2], name: "Sisi Depan (Segitiga)" },
+                    { pts: [p4, p3, p5], name: "Sisi Belakang (Segitiga)" },
+                    { pts: [p0, p3, p4, p1], name: "Sisi Alas (Persegi Panjang)" },
+                    { pts: [p1, p4, p5, p2], name: "Sisi Miring Kanan (Persegi Panjang)" },
+                    { pts: [p3, p0, p2, p5], name: "Sisi Miring Kiri (Persegi Panjang)" }
+                ];
+
+                facesTris.forEach((f, idx) => {
+                    const mesh = createPolygonFace(f.pts, idx, mathColors[idx], f.name);
+                    rootGroup.add(mesh);
+                    interactableMeshes.push(mesh);
+                });
+
+                addVerticesAndEdgesFromPoints([p0, p1, p2, p3, p4, p5], [
+                    [0,1],[1,2],[2,0], // 3 rusuk segitiga depan
+                    [3,4],[4,5],[5,3], // 3 rusuk segitiga belakang
+                    [0,3],[1,4],[2,5]  // 3 rusuk penghubung (rusuk tegak)
+                ]);
+
+            } else if (currentShape === 'limas') {
+                // Limas Segi Empat (Piramida) dengan alas tepat di y = 0
+                const halfS = 1.4;
+                const hLimas = 2.2;
+
+                const p0 = new THREE.Vector3(-halfS, 0, halfS);  // Depan Kiri
+                const p1 = new THREE.Vector3(halfS, 0, halfS);   // Depan Kanan
+                const p2 = new THREE.Vector3(halfS, 0, -halfS);  // Belakang Kanan
+                const p3 = new THREE.Vector3(-halfS, 0, -halfS); // Belakang Kiri
+                const p4 = new THREE.Vector3(0, hLimas, 0);      // Titik Puncak
+
+                const facesLimas = [
+                    { pts: [p0, p3, p2, p1], name: "Sisi Alas (Persegi)" },
+                    { pts: [p0, p1, p4], name: "Sisi Tegak Depan (Segitiga)" },
+                    { pts: [p1, p2, p4], name: "Sisi Tegak Kanan (Segitiga)" },
+                    { pts: [p2, p3, p4], name: "Sisi Tegak Belakang (Segitiga)" },
+                    { pts: [p3, p0, p4], name: "Sisi Tegak Kiri (Segitiga)" }
+                ];
+
+                facesLimas.forEach((f, idx) => {
+                    const mesh = createPolygonFace(f.pts, idx, mathColors[idx], f.name);
+                    rootGroup.add(mesh);
+                    interactableMeshes.push(mesh);
+                });
+
+                addVerticesAndEdgesFromPoints([p0, p1, p2, p3, p4], [
+                    [0,1],[1,2],[2,3],[3,0], // 4 rusuk alas
+                    [0,4],[1,4],[2,4],[3,4]  // 4 rusuk tegak menuju puncak
+                ]);
+
+            } else if (currentShape === 'tabung') {
+                // Tabung (Silinder) berdiri kokoh di lantai y = 0
+                const r = 1.25;
+                const h = 2.4;
+
+                // 1. Tutup Atas (Sisi ke-1, index 0)
+                const topGeom = new THREE.CircleGeometry(r, 48);
+                topGeom.rotateX(-Math.PI / 2);
+                const topFound = foundElements.faces.has(0);
+                const topMesh = new THREE.Mesh(topGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('tabung', 0) : null,
+                    color: topFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : 0x60a5fa),
+                    emissive: topFound ? 0x1d4ed8 : 0x000000,
+                    emissiveIntensity: topFound ? 0.45 : 0,
+                    side: THREE.DoubleSide,
+                    roughness: 0.35
+                }));
+                topMesh.position.y = h;
+                topMesh.userData = { type: 'face', index: 0, label: 'Sisi Tutup Atas (Lingkaran)' };
+                rootGroup.add(topMesh);
+                interactableMeshes.push(topMesh);
+
+                // 2. Alas Bawah (Sisi ke-2, index 1)
+                const botGeom = new THREE.CircleGeometry(r, 48);
+                botGeom.rotateX(Math.PI / 2);
+                const botFound = foundElements.faces.has(1);
+                const botMesh = new THREE.Mesh(botGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('tabung', 1) : null,
+                    color: botFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : 0x2563eb),
+                    emissive: botFound ? 0x1d4ed8 : 0x000000,
+                    emissiveIntensity: botFound ? 0.45 : 0,
+                    side: THREE.DoubleSide,
+                    roughness: 0.35
+                }));
+                botMesh.position.y = 0.01;
+                botMesh.userData = { type: 'face', index: 1, label: 'Sisi Alas Bawah (Lingkaran)' };
+                rootGroup.add(botMesh);
+                interactableMeshes.push(botMesh);
+
+                // 3. Selimut Tabung (Sisi ke-3, index 2)
+                const sideGeom = new THREE.CylinderGeometry(r, r, h, 48, 1, true);
+                const sideFound = foundElements.faces.has(2);
+                const sideMesh = new THREE.Mesh(sideGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('tabung', 2) : null,
+                    color: sideFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : 0x3b82f6),
+                    emissive: sideFound ? 0x1d4ed8 : 0x000000,
+                    emissiveIntensity: sideFound ? 0.45 : 0,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                }));
+                sideMesh.position.y = h / 2;
+                sideMesh.userData = { type: 'face', index: 2, label: 'Sisi Lengkung (Selimut Tabung)' };
+                rootGroup.add(sideMesh);
+                interactableMeshes.push(sideMesh);
+
+                // 4. Dua Rusuk Lengkung Melingkar (Atas & Bawah)
+                [h, 0.01].forEach((yPos, idx) => {
+                    const edgeFound = foundElements.edges.has(idx);
+                    const torusGeom = new THREE.TorusGeometry(r, 0.055, 12, 48);
+                    torusGeom.rotateX(Math.PI / 2);
+                    const torusMesh = new THREE.Mesh(torusGeom, new THREE.MeshStandardMaterial({
+                        color: edgeFound ? 0x10b981 : 0x1e293b,
+                        emissive: edgeFound ? 0x059669 : 0x000000,
+                        emissiveIntensity: edgeFound ? 0.6 : 0
+                    }));
+                    torusMesh.position.y = yPos;
+                    torusMesh.userData = { type: 'edge', index: idx, label: idx === 0 ? 'Rusuk Lengkung Atas' : 'Rusuk Lengkung Alas' };
+                    rootGroup.add(torusMesh);
+                    interactableMeshes.push(torusMesh);
+                });
+
+            } else if (currentShape === 'kerucut') {
+                // Kerucut berdiri di lantai y = 0
+                const r = 1.45;
+                const h = 2.5;
+
+                // 1. Sisi Alas Lingkaran (index 0)
+                const botGeom = new THREE.CircleGeometry(r, 48);
+                botGeom.rotateX(Math.PI / 2);
+                const botFound = foundElements.faces.has(0);
+                const botMesh = new THREE.Mesh(botGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('kerucut', 0) : null,
+                    color: botFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : 0x7c3aed),
+                    emissive: botFound ? 0x1d4ed8 : 0x000000,
+                    emissiveIntensity: botFound ? 0.45 : 0,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                }));
+                botMesh.position.y = 0.01;
+                botMesh.userData = { type: 'face', index: 0, label: 'Sisi Alas (Lingkaran)' };
+                rootGroup.add(botMesh);
+                interactableMeshes.push(botMesh);
+
+                // 2. Sisi Selimut Kerucut (index 1)
+                const coneGeom = new THREE.ConeGeometry(r, h, 48, 1, true);
+                const coneFound = foundElements.faces.has(1);
+                const coneMesh = new THREE.Mesh(coneGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('kerucut', 1) : null,
+                    color: coneFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : 0x8b5cf6),
+                    emissive: coneFound ? 0x1d4ed8 : 0x000000,
+                    emissiveIntensity: coneFound ? 0.45 : 0,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                }));
+                coneMesh.position.y = h / 2;
+                coneMesh.userData = { type: 'face', index: 1, label: 'Sisi Lengkung (Selimut Kerucut)' };
+                rootGroup.add(coneMesh);
+                interactableMeshes.push(coneMesh);
+
+                // 3. Satu Rusuk Lengkung Lingkaran Alas (index 0)
+                const edgeFound = foundElements.edges.has(0);
+                const torusGeom = new THREE.TorusGeometry(r, 0.055, 12, 48);
+                torusGeom.rotateX(Math.PI / 2);
+                const torusMesh = new THREE.Mesh(torusGeom, new THREE.MeshStandardMaterial({
+                    color: edgeFound ? 0x10b981 : 0x1e293b,
+                    emissive: edgeFound ? 0x059669 : 0x000000,
+                    emissiveIntensity: edgeFound ? 0.6 : 0
+                }));
+                torusMesh.position.y = 0.01;
+                torusMesh.userData = { type: 'edge', index: 0, label: 'Rusuk Lengkung Alas' };
+                rootGroup.add(torusMesh);
+                interactableMeshes.push(torusMesh);
+
+                // 4. Satu Titik Puncak (index 0)
+                const vFound = foundElements.vertices.has(0);
+                const peakMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.15, 16, 16),
+                    new THREE.MeshStandardMaterial({
+                        color: vFound ? 0xf59e0b : 0xfef08a,
+                        emissive: vFound ? 0xd97706 : 0x000000,
+                        emissiveIntensity: vFound ? 0.6 : 0
+                    })
+                );
+                peakMesh.position.set(0, h, 0);
+                peakMesh.userData = { type: 'vertex', index: 0, label: 'Titik Puncak Kerucut' };
+                rootGroup.add(peakMesh);
+                interactableMeshes.push(peakMesh);
+
+            } else if (currentShape === 'bola') {
+                // Bola bertumpu tepat di lantai y = 0 (pusat di y = r)
+                const r = 1.5;
+                const ballFound = foundElements.faces.has(0);
+                const sphereGeom = new THREE.SphereGeometry(r, 48, 36);
+                const sphereMesh = new THREE.Mesh(sphereGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('bola', 0) : null,
+                    color: ballFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : 0xf97316),
+                    emissive: ballFound ? 0x1d4ed8 : 0x000000,
+                    emissiveIntensity: ballFound ? 0.45 : 0,
+                    roughness: 0.45
+                }));
+                sphereMesh.position.y = r;
+                sphereMesh.userData = { type: 'face', index: 0, label: 'Sisi Lengkung Bola (1 Bidang Lengkung Penuh)' };
+                rootGroup.add(sphereMesh);
+                interactableMeshes.push(sphereMesh);
+            }
+        }
+
+        function createPolygonFace(points, idx, defaultColor, label) {
+            const geom = new THREE.BufferGeometry();
+            const vertices = [];
+            const uvs = [];
+            if (points.length === 3) {
+                vertices.push(
+                    points[0].x, points[0].y, points[0].z,
+                    points[1].x, points[1].y, points[1].z,
+                    points[2].x, points[2].y, points[2].z
+                );
+                uvs.push(0, 0, 1, 0, 0.5, 1);
+            } else {
+                vertices.push(
+                    points[0].x, points[0].y, points[0].z,
+                    points[1].x, points[1].y, points[1].z,
+                    points[2].x, points[2].y, points[2].z,
+                    points[0].x, points[0].y, points[0].z,
+                    points[2].x, points[2].y, points[2].z,
+                    points[3].x, points[3].y, points[3].z
+                );
+                uvs.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+            }
+            geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            geom.computeVertexNormals();
+
+            const isFound = foundElements.faces.has(idx);
+            const mat = new THREE.MeshStandardMaterial({
+                map: currentSkin === 'real' ? createRealTexture(currentShape, idx) : null,
+                color: isFound ? 0x3b82f6 : (currentSkin === 'real' ? 0xffffff : defaultColor),
+                emissive: isFound ? 0x1d4ed8 : 0x000000,
+                emissiveIntensity: isFound ? 0.45 : 0,
+                side: THREE.DoubleSide,
+                roughness: 0.45
+            });
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.userData = { type: 'face', index: idx, label: label };
+            return mesh;
+        }
+
+        function addVerticesAndEdgesFromPoints(points, edgePairs) {
+            // Render Titik Sudut (Bola Interaktif)
+            points.forEach((pt, idx) => {
+                const isFound = foundElements.vertices.has(idx);
+                const geom = new THREE.SphereGeometry(0.14, 16, 16);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: isFound ? 0xf59e0b : 0xfef08a,
+                    emissive: isFound ? 0xd97706 : 0x000000,
+                    emissiveIntensity: isFound ? 0.6 : 0
+                });
+                const sphere = new THREE.Mesh(geom, mat);
+                sphere.position.copy(pt);
+                sphere.userData = { type: 'vertex', index: idx, label: `Titik Sudut ke-${idx + 1}` };
+                rootGroup.add(sphere);
+                interactableMeshes.push(sphere);
+            });
+
+            // Render Rusuk (Silinder Tipis agar mudah diklik di layar sentuh)
+            edgePairs.forEach(([i, j], idx) => {
+                const pA = points[i];
+                const pB = points[j];
+                const dist = pA.distanceTo(pB);
+                const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+
+                const isFound = foundElements.edges.has(idx);
+                const geom = new THREE.CylinderGeometry(0.055, 0.055, dist, 8);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: isFound ? 0x10b981 : 0x1e293b,
+                    emissive: isFound ? 0x059669 : 0x000000,
+                    emissiveIntensity: isFound ? 0.6 : 0
+                });
+                const cyl = new THREE.Mesh(geom, mat);
+                cyl.position.copy(mid);
+                cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pB.clone().sub(pA).normalize());
+                cyl.userData = { type: 'edge', index: idx, label: `Rusuk ke-${idx + 1}` };
+                rootGroup.add(cyl);
+                interactableMeshes.push(cyl);
+            });
+        }
+
+        // --- B. MODEL MODE 2: BUKA & TUTUP JARING-JARING (HIERARCHICAL HINGES) ---
+        function buildUnfoldModel() {
+            const sliderVal = parseFloat(document.getElementById('unfold-slider').value) / 100;
+            unfoldHinges = [];
+
+            // Helper membuat panel jaring-jaring dengan titik pangkal (origin) tepat di garis engsel (y = 0)
+            const makeHingedPanel = (w, h, colorHex, faceIdx, isTri = false) => {
+                let geom;
+                if (isTri) {
+                    const shape = new THREE.Shape();
+                    shape.moveTo(-w / 2, 0);
+                    shape.lineTo(w / 2, 0);
+                    shape.lineTo(0, h);
+                    shape.closePath();
+                    geom = new THREE.ShapeGeometry(shape);
+
+                    // Normalisasi koordinat UV ke rentang [0, 1] agar tekstur segitiga pas penuh
+                    const posAttr = geom.attributes.position;
+                    const uvs = [];
+                    for (let i = 0; i < posAttr.count; i++) {
+                        const vx = posAttr.getX(i);
+                        const vy = posAttr.getY(i);
+                        uvs.push((vx + w / 2) / w, vy / h);
+                    }
+                    geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+                } else {
+                    geom = new THREE.PlaneGeometry(w, h);
+                    geom.translate(0, h / 2, 0); // Geser pivot ke rusuk bawah (y = 0)
+                }
+
+                const mat = new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture(currentShape, faceIdx) : null,
+                    color: currentSkin === 'real' ? 0xffffff : colorHex,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                });
+                const mesh = new THREE.Mesh(geom, mat);
+
+                // Garis tepi tegas agar lipatan engsel terlihat jelas
+                const edges = new THREE.EdgesGeometry(geom);
+                const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a }));
+                mesh.add(line);
+                return mesh;
+            };
+
+            if (currentShape === 'kubus' || currentShape === 'balok') {
+                const w = currentShape === 'kubus' ? 1.6 : 2.1;
+                const h = currentShape === 'kubus' ? 1.6 : 1.1;
+                const d = currentShape === 'kubus' ? 1.6 : 1.4;
+
+                // 1. Sisi Alas diam di lantai (y = 0.01)
+                const baseGeom = new THREE.PlaneGeometry(w, d);
+                baseGeom.rotateX(-Math.PI / 2);
+                const baseMat = new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture(currentShape, 0) : null,
+                    color: currentSkin === 'real' ? 0xffffff : 0x2563eb,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                });
+                const baseMesh = new THREE.Mesh(baseGeom, baseMat);
+                baseMesh.position.y = 0.01;
+                baseMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(baseGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                rootGroup.add(baseMesh);
+
+                // 2. Sisi Depan (+Z): tertutup tegak (rotX = 0), terbuka rebah ke +Z (rotX = +90 deg)
+                const hFront = new THREE.Group();
+                hFront.position.set(0, 0.01, d / 2);
+                hFront.add(makeHingedPanel(w, h, 0x3b82f6, 1));
+                rootGroup.add(hFront);
+                unfoldHinges.push({ group: hFront, axis: 'x', closed: 0, open: Math.PI / 2 });
+
+                // 3. Sisi Belakang (-Z): tertutup tegak (rotX = 0), terbuka rebah ke -Z (rotX = -90 deg)
+                const hBack = new THREE.Group();
+                hBack.position.set(0, 0.01, -d / 2);
+                hBack.add(makeHingedPanel(w, h, 0x3b82f6, 2));
+                rootGroup.add(hBack);
+                unfoldHinges.push({ group: hBack, axis: 'x', closed: 0, open: -Math.PI / 2 });
+
+                // 4. Sisi Tutup/Atas (berengsel pada tepi atas Sisi Belakang di y = h):
+                // Tertutup melipat ke depan +Z (rotX = +90 deg), terbuka lurus sejajar lantai (rotX = 0)
+                const hTop = new THREE.Group();
+                hTop.position.set(0, h, 0);
+                hTop.add(makeHingedPanel(w, d, 0x60a5fa, 3));
+                hBack.add(hTop);
+                unfoldHinges.push({ group: hTop, axis: 'x', closed: Math.PI / 2, open: 0 });
+
+                // 5. Sisi Kanan (+X): rotZ = 0 saat tertutup tegak, rotZ = -90 deg saat terbuka rebah ke kanan (+X)
+                const hRight = new THREE.Group();
+                hRight.position.set(w / 2, 0.01, 0);
+                hRight.rotation.y = Math.PI / 2;
+                const hRightHinge = new THREE.Group();
+                hRightHinge.add(makeHingedPanel(d, h, 0x0ea5e9, 4));
+                hRight.add(hRightHinge);
+                rootGroup.add(hRight);
+                unfoldHinges.push({ group: hRightHinge, axis: 'x', closed: 0, open: Math.PI / 2 });
+
+                // 6. Sisi Kiri (-X): rotY = -90 deg menghadap -X, lalu rotX = +90 deg membuka keluar ke kiri (-X)
+                const hLeft = new THREE.Group();
+                hLeft.position.set(-w / 2, 0.01, 0);
+                hLeft.rotation.y = -Math.PI / 2;
+                const hLeftHinge = new THREE.Group();
+                hLeftHinge.add(makeHingedPanel(d, h, 0x0ea5e9, 5));
+                hLeft.add(hLeftHinge);
+                rootGroup.add(hLeft);
+                unfoldHinges.push({ group: hLeftHinge, axis: 'x', closed: 0, open: Math.PI / 2 });
+
+            } else if (currentShape === 'prisma') {
+                // Prisma Segitiga Sama Sisi dengan Alas Persegi Panjang di lantai
+                const s = 1.8;
+                const len = 2.4;
+                const hTri = s * Math.sqrt(3) / 2;
+
+                // 1. Alas persegi panjang diam di lantai (y = 0.01)
+                const baseGeom = new THREE.PlaneGeometry(s, len);
+                baseGeom.rotateX(-Math.PI / 2);
+                const baseMat = new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture(currentShape, 2) : null,
+                    color: currentSkin === 'real' ? 0xffffff : 0xea580c,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                });
+                const baseMesh = new THREE.Mesh(baseGeom, baseMat);
+                baseMesh.position.y = 0.01;
+                baseMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(baseGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                rootGroup.add(baseMesh);
+
+                // 2. Sisi Miring Kanan (+X):
+                // Tertutup: miring ke dalam 30 deg (-PI/6) membentuk atap segitiga 60 deg
+                // Terbuka: rebah keluar 90 deg (+PI/2) sejajar lantai ke arah +X
+                const hRight = new THREE.Group();
+                hRight.position.set(s / 2, 0.01, 0);
+                hRight.rotation.y = Math.PI / 2;
+                const hRightHinge = new THREE.Group();
+                hRightHinge.add(makeHingedPanel(len, s, 0xf97316, 3));
+                hRight.add(hRightHinge);
+                rootGroup.add(hRight);
+                unfoldHinges.push({ group: hRightHinge, axis: 'x', closed: -Math.PI / 6, open: Math.PI / 2 });
+
+                // 3. Sisi Miring Kiri (-X):
+                const hLeft = new THREE.Group();
+                hLeft.position.set(-s / 2, 0.01, 0);
+                hLeft.rotation.y = -Math.PI / 2;
+                const hLeftHinge = new THREE.Group();
+                hLeftHinge.add(makeHingedPanel(len, s, 0xf97316, 4));
+                hLeft.add(hLeftHinge);
+                rootGroup.add(hLeft);
+                unfoldHinges.push({ group: hLeftHinge, axis: 'x', closed: -Math.PI / 6, open: Math.PI / 2 });
+
+                // 4. Sisi Segitiga Depan (+Z): tertutup tegak (rotX = 0), terbuka rebah ke +Z (rotX = +90 deg)
+                const hFront = new THREE.Group();
+                hFront.position.set(0, 0.01, len / 2);
+                hFront.add(makeHingedPanel(s, hTri, 0xfb923c, 0, true));
+                rootGroup.add(hFront);
+                unfoldHinges.push({ group: hFront, axis: 'x', closed: 0, open: Math.PI / 2 });
+
+                // 5. Sisi Segitiga Belakang (-Z): tertutup tegak (rotX = 0), terbuka rebah ke -Z (rotX = -90 deg)
+                const hBack = new THREE.Group();
+                hBack.position.set(0, 0.01, -len / 2);
+                hBack.add(makeHingedPanel(s, hTri, 0xfb923c, 1, true));
+                rootGroup.add(hBack);
+                unfoldHinges.push({ group: hBack, axis: 'x', closed: 0, open: -Math.PI / 2 });
+
+            } else if (currentShape === 'limas') {
+                // Limas Segi Empat (Piramida) dengan Alas Persegi di lantai
+                const s = 1.9;
+                const hLimas = 1.7;
+                const slantH = Math.sqrt(hLimas * hLimas + (s / 2) * (s / 2));
+                const tiltInward = Math.atan2(s / 2, hLimas);
+
+                // 1. Alas persegi diam di lantai (y = 0.01)
+                const baseGeom = new THREE.PlaneGeometry(s, s);
+                baseGeom.rotateX(-Math.PI / 2);
+                const baseMat = new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture(currentShape, 0) : null,
+                    color: currentSkin === 'real' ? 0xffffff : 0xca8a04,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                });
+                const baseMesh = new THREE.Mesh(baseGeom, baseMat);
+                baseMesh.position.y = 0.01;
+                baseMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(baseGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                rootGroup.add(baseMesh);
+
+                // 2. Keempat Sisi Tegak Segitiga di keempat sisi alas:
+                // Masing-masing outerPivot diarahkan ke luar sisi alas (rotY), lalu hinge berotasi pada sumbu X lokalnya
+                const sidesConfig = [
+                    { pos: [0, 0.01, s / 2], rotY: 0 },            // Depan (+Z)
+                    { pos: [s / 2, 0.01, 0], rotY: Math.PI / 2 },  // Kanan (+X)
+                    { pos: [0, 0.01, -s / 2], rotY: Math.PI },     // Belakang (-Z)
+                    { pos: [-s / 2, 0.01, 0], rotY: -Math.PI / 2 } // Kiri (-X)
+                ];
+
+                sidesConfig.forEach((cfg, idx) => {
+                    const outerPivot = new THREE.Group();
+                    outerPivot.position.set(...cfg.pos);
+                    outerPivot.rotation.y = cfg.rotY;
+
+                    const hinge = new THREE.Group();
+                    hinge.add(makeHingedPanel(s, slantH, 0xeab308, idx + 1, true));
+                    outerPivot.add(hinge);
+                    rootGroup.add(outerPivot);
+
+                    unfoldHinges.push({
+                        group: hinge,
+                        axis: 'x',
+                        closed: -tiltInward,
+                        open: Math.PI / 2
+                    });
+                });
+
+            } else if (currentShape === 'tabung') {
+                // Jaring-jaring Tabung:
+                // 1) Selimut melengkung terbuka melebar menjadi persegi panjang datar di lantai
+                // 2) Tutup atas & alas bawah berengsel presisi pada garis tengah belakang (z = -r) dan rebah sejajar lantai!
+                const r = 0.85;
+                const h = 1.65;
+                const circ = 2 * Math.PI * r;
+                const segs = 64;
+
+                const sideMesh = new THREE.Mesh(
+                    new THREE.BufferGeometry(),
+                    new THREE.MeshStandardMaterial({
+                        map: currentSkin === 'real' ? createRealTexture('tabung', 2) : null,
+                        color: currentSkin === 'real' ? 0xffffff : 0x3b82f6,
+                        side: THREE.DoubleSide,
+                        roughness: 0.4
+                    })
+                );
+                rootGroup.add(sideMesh);
+
+                const sideEdgeLine = new THREE.LineSegments(
+                    new THREE.BufferGeometry(),
+                    new THREE.LineBasicMaterial({ color: 0x0f172a })
+                );
+                rootGroup.add(sideEdgeLine);
+
+                // Tutup Atas: saat t=0 menutup ke depan (+Z), saat t=1 terbuka ke atas (-Z di lantai)
+                const topHinge = new THREE.Group();
+                const topCircleGeom = new THREE.CircleGeometry(r, 48);
+                topCircleGeom.rotateX(-Math.PI / 2);
+                topCircleGeom.translate(0, 0, r); // Pusat lingkaran berada r di depan engsel
+                const topCircle = new THREE.Mesh(topCircleGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('tabung', 0) : null,
+                    color: currentSkin === 'real' ? 0xffffff : 0x60a5fa,
+                    side: THREE.DoubleSide,
+                    roughness: 0.35
+                }));
+                topCircle.add(new THREE.LineSegments(new THREE.EdgesGeometry(topCircleGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                topHinge.add(topCircle);
+                rootGroup.add(topHinge);
+
+                // Alas Bawah: saat t=0 menutup ke depan (+Z), saat t=1 terbuka ke depan (+Z di lantai)
+                const botHinge = new THREE.Group();
+                const botCircleGeom = new THREE.CircleGeometry(r, 48);
+                botCircleGeom.rotateX(Math.PI / 2);
+                botCircleGeom.translate(0, 0, r);
+                const botCircle = new THREE.Mesh(botCircleGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('tabung', 1) : null,
+                    color: currentSkin === 'real' ? 0xffffff : 0x2563eb,
+                    side: THREE.DoubleSide,
+                    roughness: 0.35
+                }));
+                botCircle.add(new THREE.LineSegments(new THREE.EdgesGeometry(botCircleGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                botHinge.add(botCircle);
+                rootGroup.add(botHinge);
+
+                customUnfoldUpdater = (t) => {
+                    // Tahap 1 (0 -> 0.45): Tutup atas & alas membuka 90° terlebih dahulu agar tidak bertabrakan dengan selimut
+                    // Tahap 2 (0.25 -> 1.0): Selimut silinder merebah ke belakang sambil membuka lengkungannya menjadi persegi panjang
+                    const lidOpen = Math.min(1, t / 0.45);
+                    const bodyOpen = Math.max(0, (t - 0.2) / 0.8);
+
+                    const totalAngle = Math.max(0.001, (1 - bodyOpen) * Math.PI * 2);
+                    const curR = circ / totalAngle;
+
+                    // Saat bodyOpen=0 silinder berdiri tegak (tiltBack = 0); saat bodyOpen=1 rebah datar di lantai (tiltBack = -PI/2)
+                    const tiltBack = -bodyOpen * (Math.PI / 2);
+                    const baseY = 0.015;
+
+                    const positions = [];
+                    const uvs = [];
+                    const indices = [];
+
+                    for (let i = 0; i <= segs; i++) {
+                        const u = i / segs;
+                        const theta = (u - 0.5) * totalAngle;
+                        // Titik tengah belakang selimut (u=0.5 => theta=0) tetap berada di (0, baseY, 0)
+                        const lx = curR * Math.sin(theta);
+                        const lz = curR * (1 - Math.cos(theta));
+
+                        const bY = baseY - lz * Math.sin(tiltBack);
+                        const bZ = lz * Math.cos(tiltBack);
+
+                        const tY = baseY + h * Math.cos(tiltBack) - lz * Math.sin(tiltBack);
+                        const tZ = h * Math.sin(tiltBack) + lz * Math.cos(tiltBack);
+
+                        positions.push(lx, bY, bZ);
+                        uvs.push(u, 0);
+                        positions.push(lx, tY, tZ);
+                        uvs.push(u, 1);
+                    }
+
+                    for (let i = 0; i < segs; i++) {
+                        const a = i * 2;
+                        const b = a + 1;
+                        const c = a + 2;
+                        const d = a + 3;
+                        indices.push(a, c, b, b, c, d);
+                    }
+
+                    sideMesh.geometry.dispose();
+                    const newGeom = new THREE.BufferGeometry();
+                    newGeom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                    newGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+                    newGeom.setIndex(indices);
+                    newGeom.computeVertexNormals();
+                    sideMesh.geometry = newGeom;
+
+                    sideEdgeLine.geometry.dispose();
+                    sideEdgeLine.geometry = new THREE.EdgesGeometry(newGeom, 25);
+
+                    // Engsel Tutup Atas di tepi atas selimut (y = h lokal):
+                    // Saat t=0: tiltBack=0, lidOpen=0 => rotX = 0 (menutup ke +Z)
+                    // Saat t=1: tiltBack=-PI/2, lidOpen=1 => rotX = -PI (membentang lurus ke -Z di lantai!)
+                    topHinge.position.set(0, baseY + h * Math.cos(tiltBack), h * Math.sin(tiltBack));
+                    topHinge.rotation.x = tiltBack - lidOpen * (Math.PI / 2);
+
+                    // Engsel Alas Bawah di tepi bawah selimut (y = 0 lokal):
+                    // Saat t=0: tiltBack=0, lidOpen=0 => rotX = 0 (menutup ke +Z)
+                    // Saat t=1: tiltBack=-PI/2, lidOpen=1 => rotX = 0 (membentang lurus ke +Z di lantai!)
+                    botHinge.position.set(0, baseY, 0);
+                    botHinge.rotation.x = tiltBack + lidOpen * (Math.PI / 2);
+                };
+
+            } else if (currentShape === 'kerucut') {
+                // Jaring-jaring Kerucut:
+                // 1) Kerucut rebah ke belakang bertumpu pada garis pelukis tengah belakang (0, baseY, 0)
+                // 2) Selimut membuka dari kerucut 3D menjadi Juring Lingkaran datar sempurna di lantai,
+                //    sementara lingkaran alas tetap rata menempel tepat di tepi busur depan juring!
+                const r = 1.05;
+                const h = 1.9;
+                const slant = Math.sqrt(r * r + h * h);
+                const maxSectorAngle = (2 * Math.PI * r) / slant;
+                const segs = 72;
+
+                const sectorMesh = new THREE.Mesh(
+                    new THREE.BufferGeometry(),
+                    new THREE.MeshStandardMaterial({
+                        map: currentSkin === 'real' ? createRealTexture('kerucut', 1) : null,
+                        color: currentSkin === 'real' ? 0xffffff : 0x8b5cf6,
+                        side: THREE.DoubleSide,
+                        roughness: 0.4
+                    })
+                );
+                rootGroup.add(sectorMesh);
+
+                const sectorEdge = new THREE.LineSegments(
+                    new THREE.BufferGeometry(),
+                    new THREE.LineBasicMaterial({ color: 0x0f172a })
+                );
+                rootGroup.add(sectorEdge);
+
+                // Alas lingkaran menempel tepat di titik singgung (0, baseY, 0) dengan pusat di (0, baseY, +r)
+                const baseHinge = new THREE.Group();
+                const baseGeom = new THREE.CircleGeometry(r, 48);
+                baseGeom.rotateX(Math.PI / 2);
+                baseGeom.translate(0, 0, r);
+                const baseCircle = new THREE.Mesh(baseGeom, new THREE.MeshStandardMaterial({
+                    map: currentSkin === 'real' ? createRealTexture('kerucut', 0) : null,
+                    color: currentSkin === 'real' ? 0xffffff : 0x7c3aed,
+                    side: THREE.DoubleSide,
+                    roughness: 0.4
+                }));
+                baseCircle.add(new THREE.LineSegments(new THREE.EdgesGeometry(baseGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                baseHinge.add(baseCircle);
+                rootGroup.add(baseHinge);
+
+                customUnfoldUpdater = (t) => {
+                    // Tahap 1 (0 -> 0.45): Kerucut rebah ke belakang (-Z) hingga garis pelukis tengah menyentuh lantai
+                    // Tahap 2 (0.35 -> 1.0): Selimut membuka melebar menjadi juring lingkaran datar di lantai
+                    const tiltPhase = Math.min(1, t / 0.45);
+                    const fanPhase = Math.max(0, (t - 0.35) / 0.65);
+
+                    const curSectorAngle = (1 - fanPhase) * (2 * Math.PI) + fanPhase * maxSectorAngle;
+                    const curBaseR = (r * 2 * Math.PI) / curSectorAngle;
+                    const curH = Math.sqrt(Math.max(0, slant * slant - curBaseR * curBaseR));
+
+                    // Sudut kemiringan garis pelukis terhadap sumbu vertikal Y
+                    const slopeAngle = Math.atan2(curBaseR, curH);
+                    // Putar positif (+X) sehingga puncak (0, curH, curBaseR) bergerak ke belakang (-Z) dan rebah rata di lantai!
+                    const tiltBack = tiltPhase * (Math.PI / 2 - slopeAngle);
+
+                    const baseY = 0.015;
+
+                    const toWorld = (lx, ly, lz) => {
+                        const wy = baseY + ly * Math.cos(tiltBack) - lz * Math.sin(tiltBack);
+                        const wz = ly * Math.sin(tiltBack) + lz * Math.cos(tiltBack);
+                        return [lx, wy, wz];
+                    };
+
+                    const apex = toWorld(0, curH, curBaseR);
+                    const positions = [];
+                    const uvs = [];
+                    const indices = [];
+
+                    for (let i = 0; i <= segs; i++) {
+                        const u = i / segs;
+                        const theta = (u - 0.5) * curSectorAngle;
+                        const lx = curBaseR * Math.sin(theta);
+                        const lz = curBaseR * (1 - Math.cos(theta));
+                        const pt = toWorld(lx, 0, lz);
+
+                        positions.push(...apex);
+                        uvs.push(0.5, 1);
+                        positions.push(...pt);
+                        uvs.push(u, 0);
+                    }
+
+                    for (let i = 0; i < segs; i++) {
+                        const a = i * 2;
+                        const b = a + 1;
+                        const c = a + 2;
+                        indices.push(a, c, b);
+                    }
+
+                    sectorMesh.geometry.dispose();
+                    const newGeom = new THREE.BufferGeometry();
+                    newGeom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                    newGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+                    newGeom.setIndex(indices);
+                    newGeom.computeVertexNormals();
+                    sectorMesh.geometry = newGeom;
+
+                    sectorEdge.geometry.dispose();
+                    sectorEdge.geometry = new THREE.EdgesGeometry(newGeom, 25);
+
+                    baseHinge.position.set(0, baseY, 0);
+                    baseHinge.rotation.x = 0;
+                };
+
+            } else if (currentShape === 'bola') {
+                // Jaring Pendekatan Bola:
+                // 8 Irisan Kulit Bola (Lunes / Gore) dikupas dari kutub utara ke kutub selatan,
+                // membentang rata seperti kelopak bunga di atas lantai tanpa menembus tanah!
+                const r = 1.25;
+                const numLunes = 8;
+                const sliceAngle = (Math.PI * 2) / numLunes;
+                const latSegs = 28;
+                const lonSegs = 8;
+
+                const luneMeshes = [];
+                const luneEdges = [];
+                const tex = currentSkin === 'real' ? createRealTexture('bola', 0) : null;
+
+                for (let k = 0; k < numLunes; k++) {
+                    const mat = new THREE.MeshStandardMaterial({
+                        map: tex,
+                        color: currentSkin === 'real' ? 0xffffff : (k % 2 === 0 ? 0xf97316 : 0xfb923c),
+                        side: THREE.DoubleSide,
+                        roughness: 0.45
+                    });
+                    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+                    const edge = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x1e293b }));
+                    mesh.add(edge);
+                    rootGroup.add(mesh);
+                    luneMeshes.push(mesh);
+                    luneEdges.push(edge);
+                }
+
+                customUnfoldUpdater = (t) => {
+                    // Interpolasi kelengkungan irisan dari setengah lingkaran (PI rad, bola utuh) menjadi datar (0 rad, kelopak rata di lantai)
+                    const bendAngle = (1 - t) * Math.PI;
+                    const arcLen = Math.PI * r; // Panjang busur dari kutub selatan ke kutub utara tetap konstan!
+                    const baseY = 0.015;
+
+                    for (let k = 0; k < numLunes; k++) {
+                        const rotY = k * sliceAngle;
+                        const cosY = Math.cos(rotY);
+                        const sinY = Math.sin(rotY);
+
+                        const positions = [];
+                        const uvs = [];
+                        const indices = [];
+
+                        for (let i = 0; i <= latSegs; i++) {
+                            const v = i / latSegs; // 0 = kutub selatan (pusat bunga di lantai), 1 = kutub utara (ujung kelopak)
+                            const phi = Math.PI * (1 - v); // PI -> 0
+
+                            // Lebar setengah irisan pada lintang ini tetap mengikuti keliling bola asli
+                            const halfWidth = r * Math.sin(phi) * (sliceAngle / 2);
+
+                            // Posisi tulang tengah irisan di bidang (radialDist, heightY)
+                            let radialDist, heightY;
+                            if (bendAngle < 0.001) {
+                                // Datar sempurna di atas lantai
+                                radialDist = v * arcLen;
+                                heightY = baseY;
+                            } else {
+                                const curR = arcLen / bendAngle;
+                                const alpha = v * bendAngle;
+                                radialDist = curR * Math.sin(alpha);
+                                heightY = baseY + curR * (1 - Math.cos(alpha));
+                            }
+
+                            for (let j = 0; j <= lonSegs; j++) {
+                                const u = j / lonSegs;
+                                const localX = (u - 0.5) * 2 * halfWidth;
+                                const localZ = radialDist;
+
+                                // Putar posisi irisan sesuai sudut kelopak k
+                                const wx = localX * cosY + localZ * sinY;
+                                const wz = -localX * sinY + localZ * cosY;
+
+                                positions.push(wx, heightY, wz);
+                                uvs.push((k + u) / numLunes, v);
+                            }
+                        }
+
+                        for (let i = 0; i < latSegs; i++) {
+                            for (let j = 0; j < lonSegs; j++) {
+                                const a = i * (lonSegs + 1) + j;
+                                const b = a + 1;
+                                const c = (i + 1) * (lonSegs + 1) + j;
+                                const d = c + 1;
+                                indices.push(a, c, b, b, c, d);
+                            }
+                        }
+
+                        luneMeshes[k].geometry.dispose();
+                        const newGeom = new THREE.BufferGeometry();
+                        newGeom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                        newGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+                        newGeom.setIndex(indices);
+                        newGeom.computeVertexNormals();
+                        luneMeshes[k].geometry = newGeom;
+
+                        luneEdges[k].geometry.dispose();
+                        luneEdges[k].geometry = new THREE.EdgesGeometry(newGeom, 35);
+                    }
+                };
+            }
+
+            applyUnfoldProgress(sliderVal);
+        }
+
+        function applyUnfoldProgress(t) {
+            unfoldHinges.forEach(h => {
+                const angle = h.closed + (h.open - h.closed) * t;
+                h.group.rotation[h.axis] = angle;
+            });
+            if (customUnfoldUpdater) {
+                customUnfoldUpdater(t);
+            }
+        }
+
+        // --- C. MODEL MODE 3: SUSUN KUBUS SATUAN & TAKARAN KONKRET ---
+        function buildUnitCubesModel() {
+            clearRootGroup();
+            if (currentShape === 'kubus' || currentShape === 'balok') {
+                const { p, l, t } = boxDims;
+                const unitSize = 0.72;
+                const gap = 0.04;
+                const step = unitSize + gap;
+
+                const totalW = p * step - gap;
+                const totalL = l * step - gap;
+                const totalH = t * step - gap;
+
+                // Kerangka wadah transparan (Wireframe Container)
+                const boxGeom = new THREE.BoxGeometry(totalW + 0.08, totalH + 0.08, totalL + 0.08);
+                const edgesGeom = new THREE.EdgesGeometry(boxGeom);
+                const wireBox = new THREE.LineSegments(edgesGeom, new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+                wireBox.position.y = totalH / 2 + 0.02;
+                rootGroup.add(wireBox);
+
+                // Susun kubus satuan lapis demi lapis dari bawah ke atas
+                const layerColors = [0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6];
+                let placed = 0;
+
+                for (let y = 0; y < t; y++) {
+                    for (let z = 0; z < l; z++) {
+                        for (let x = 0; x < p; x++) {
+                            if (placed >= activeCubeCount) break;
+
+                            const cubeGeom = new THREE.BoxGeometry(unitSize, unitSize, unitSize);
+                            const cubeMat = new THREE.MeshStandardMaterial({
+                                color: layerColors[y % layerColors.length],
+                                roughness: 0.35
+                            });
+                            const cube = new THREE.Mesh(cubeGeom, cubeMat);
+                            cube.position.set(
+                                -totalW / 2 + unitSize / 2 + x * step,
+                                unitSize / 2 + y * step + 0.02,
+                                -totalL / 2 + unitSize / 2 + z * step
+                            );
+
+                            const cEdge = new THREE.LineSegments(
+                                new THREE.EdgesGeometry(cubeGeom),
+                                new THREE.LineBasicMaterial({ color: 0x0f172a })
+                            );
+                            cube.add(cEdge);
+                            rootGroup.add(cube);
+                            placed++;
+                        }
+                    }
+                }
+            } else {
+                // Visualisasi susunan lapisan blok/cakram konkret untuk Prisma, Limas, Tabung, Kerucut, & Bola
+                const totalLayers = 10;
+                const activeLayers = Math.round((nonBoxFillPercent / 100) * totalLayers);
+                const layerColors = [0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899];
+
+                if (currentShape === 'prisma') {
+                    // Prisma Segitiga berdiri tegak (alas segitiga di lantai y=0) agar lapisan bertumpuk ke atas secara intuitif!
+                    const s = 2.2;
+                    const hPrism = 2.5;
+                    const hTri = s * Math.sqrt(3) / 2;
+
+                    const shape = new THREE.Shape();
+                    shape.moveTo(-s / 2, -hTri / 3);
+                    shape.lineTo(s / 2, -hTri / 3);
+                    shape.lineTo(0, (2 * hTri) / 3);
+                    shape.closePath();
+
+                    const wireGeom = new THREE.ExtrudeGeometry(shape, { depth: hPrism, bevelEnabled: false });
+                    wireGeom.rotateX(-Math.PI / 2);
+                    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(wireGeom, 15), new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+                    rootGroup.add(wire);
+
+                    const layerH = (hPrism / totalLayers) * 0.88;
+                    const stepH = hPrism / totalLayers;
+                    for (let i = 0; i < activeLayers; i++) {
+                        const sliceGeom = new THREE.ExtrudeGeometry(shape, { depth: layerH, bevelEnabled: false });
+                        sliceGeom.rotateX(-Math.PI / 2);
+                        const sliceMat = new THREE.MeshStandardMaterial({
+                            color: layerColors[i % layerColors.length],
+                            roughness: 0.35
+                        });
+                        const sliceMesh = new THREE.Mesh(sliceGeom, sliceMat);
+                        sliceMesh.position.y = i * stepH + 0.02;
+                        sliceMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(sliceGeom, 20), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                        rootGroup.add(sliceMesh);
+                    }
+                } else if (currentShape === 'limas') {
+                    // Susunan blok persegi bertingkat yang mengecil ke puncak piramida
+                    const baseS = 2.4;
+                    const hLimas = 2.5;
+                    const pyrGeom = new THREE.ConeGeometry(baseS / Math.SQRT2, hLimas, 4);
+                    pyrGeom.rotateY(Math.PI / 4);
+                    pyrGeom.translate(0, hLimas / 2, 0);
+                    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(pyrGeom), new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+                    rootGroup.add(wire);
+
+                    const stepH = hLimas / totalLayers;
+                    const layerH = stepH * 0.88;
+                    for (let i = 0; i < activeLayers; i++) {
+                        const ratio = 1 - (i + 0.5) / totalLayers;
+                        const w = baseS * ratio;
+                        const boxGeom = new THREE.BoxGeometry(w, layerH, w);
+                        const boxMat = new THREE.MeshStandardMaterial({
+                            color: layerColors[i % layerColors.length],
+                            roughness: 0.35
+                        });
+                        const boxMesh = new THREE.Mesh(boxGeom, boxMat);
+                        boxMesh.position.y = i * stepH + layerH / 2 + 0.02;
+                        boxMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(boxGeom), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                        rootGroup.add(boxMesh);
+                    }
+                } else if (currentShape === 'tabung') {
+                    // Susunan koin/cakram lingkaran kongruen dari alas hingga tutup tabung
+                    const r = 1.35;
+                    const h = 2.5;
+                    const cylGeom = new THREE.CylinderGeometry(r, r, h, 40);
+                    cylGeom.translate(0, h / 2, 0);
+                    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(cylGeom, 20), new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+                    rootGroup.add(wire);
+
+                    const stepH = h / totalLayers;
+                    const layerH = stepH * 0.88;
+                    for (let i = 0; i < activeLayers; i++) {
+                        const discGeom = new THREE.CylinderGeometry(r * 0.96, r * 0.96, layerH, 40);
+                        const discMat = new THREE.MeshStandardMaterial({
+                            color: layerColors[i % layerColors.length],
+                            roughness: 0.35
+                        });
+                        const discMesh = new THREE.Mesh(discGeom, discMat);
+                        discMesh.position.y = i * stepH + layerH / 2 + 0.02;
+                        discMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(discGeom, 25), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                        rootGroup.add(discMesh);
+                    }
+                } else if (currentShape === 'kerucut') {
+                    // Susunan cakram lingkaran yang mengecil ke puncak kerucut
+                    const r = 1.55;
+                    const h = 2.5;
+                    const coneGeom = new THREE.ConeGeometry(r, h, 40);
+                    coneGeom.translate(0, h / 2, 0);
+                    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(coneGeom, 20), new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+                    rootGroup.add(wire);
+
+                    const stepH = h / totalLayers;
+                    const layerH = stepH * 0.88;
+                    for (let i = 0; i < activeLayers; i++) {
+                        const ratio = 1 - (i + 0.5) / totalLayers;
+                        const curR = Math.max(0.08, r * ratio * 0.96);
+                        const discGeom = new THREE.CylinderGeometry(curR, curR, layerH, 40);
+                        const discMat = new THREE.MeshStandardMaterial({
+                            color: layerColors[i % layerColors.length],
+                            roughness: 0.35
+                        });
+                        const discMesh = new THREE.Mesh(discGeom, discMat);
+                        discMesh.position.y = i * stepH + layerH / 2 + 0.02;
+                        discMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(discGeom, 25), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                        rootGroup.add(discMesh);
+                    }
+                } else if (currentShape === 'bola') {
+                    // Susunan cakram lingkaran bola dari kutub bawah ke kutub atas
+                    const r = 1.5;
+                    const sphereGeom = new THREE.SphereGeometry(r, 36, 24);
+                    sphereGeom.translate(0, r, 0);
+                    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(sphereGeom, 22), new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+                    rootGroup.add(wire);
+
+                    const totalH = 2 * r;
+                    const stepH = totalH / totalLayers;
+                    const layerH = stepH * 0.88;
+                    for (let i = 0; i < activeLayers; i++) {
+                        const cy = (i + 0.5) * stepH;
+                        const dy = cy - r;
+                        const curR = Math.sqrt(Math.max(0.02, r * r - dy * dy)) * 0.96;
+                        const discGeom = new THREE.CylinderGeometry(curR, curR, layerH, 40);
+                        const discMat = new THREE.MeshStandardMaterial({
+                            color: layerColors[i % layerColors.length],
+                            roughness: 0.35
+                        });
+                        const discMesh = new THREE.Mesh(discGeom, discMat);
+                        discMesh.position.y = cy;
+                        discMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(discGeom, 25), new THREE.LineBasicMaterial({ color: 0x0f172a })));
+                        rootGroup.add(discMesh);
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 6. INTERAKSI RAYCASTING KLIK UNSUR & LOOP ANIMASI
+        // =========================================================================
+        function handleCanvasClick(event) {
+            if (currentMode !== 'elements') return;
+
+            const container = document.getElementById('canvas-container');
+            const rect = container.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(interactableMeshes, false);
+
+            if (intersects.length > 0) {
+                // Prioritaskan titik sudut & rusuk yang lebih kecil agar mudah diklik
+                const hit = intersects.find(i => i.object.userData.type === 'vertex')
+                         || intersects.find(i => i.object.userData.type === 'edge')
+                         || intersects[0];
+
+                const { type, index, label } = hit.object.userData;
+                if (type === 'face') foundElements.faces.add(index);
+                if (type === 'edge') foundElements.edges.add(index);
+                if (type === 'vertex') foundElements.vertices.add(index);
+
+                showCanvasToast(`Terdeteksi: ${label}`);
+                updateElementCounters();
+                buildElementsModel();
+                autoCheckMissionSilent();
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        function showCanvasToast(text) {
+            const toast = document.getElementById('canvas-toast');
+            document.getElementById('canvas-toast-text').textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        function highlightAllType(type) {
+            const data = SHAPES_DATA[currentShape];
+            if (type === 'face') {
+                for (let i = 0; i < data.facesCount; i++) foundElements.faces.add(i);
+                showCanvasToast(`Menyorot seluruh ${data.facesCount} Sisi!`);
+            } else if (type === 'edge') {
+                for (let i = 0; i < data.edgesCount; i++) foundElements.edges.add(i);
+                showCanvasToast(`Menyorot seluruh ${data.edgesCount} Rusuk!`);
+            } else if (type === 'vertex') {
+                for (let i = 0; i < data.verticesCount; i++) foundElements.vertices.add(i);
+                showCanvasToast(`Menyorot seluruh ${data.verticesCount} Titik Sudut!`);
+            }
+            updateElementCounters();
+            buildElementsModel();
+            autoCheckMissionSilent();
+        }
+
+        function clearHighlights() {
+            foundElements.faces.clear();
+            foundElements.edges.clear();
+            foundElements.vertices.clear();
+            updateElementCounters();
+            buildElementsModel();
+        }
+
+        function updateElementCounters() {
+            const data = SHAPES_DATA[currentShape];
+            document.getElementById('count-faces-found').textContent = foundElements.faces.size;
+            document.getElementById('total-faces').textContent = data.facesCount;
+            document.getElementById('count-edges-found').textContent = foundElements.edges.size;
+            document.getElementById('total-edges').textContent = data.edgesCount;
+            document.getElementById('count-vertices-found').textContent = foundElements.vertices.size;
+            document.getElementById('total-vertices').textContent = data.verticesCount;
+        }
+
+        // Kontrol Buka-Tutup Jaring-Jaring
+        function onUnfoldSlider(val) {
+            document.getElementById('unfold-percent').textContent = `${Math.round(val)}% Terbuka`;
+            applyUnfoldProgress(val / 100);
+            if (parseInt(val) === 100) autoCheckMissionSilent();
+        }
+
+        function animateUnfold(targetVal) {
+            const slider = document.getElementById('unfold-slider');
+            let current = parseFloat(slider.value);
+            const step = () => {
+                current += (targetVal - current) * 0.15;
+                if (Math.abs(targetVal - current) < 0.8) current = targetVal;
+                slider.value = current;
+                onUnfoldSlider(current);
+                if (current !== targetVal) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Kontrol Kubus Satuan
+        function updateBoxDimensions() {
+            const p = parseInt(document.getElementById('dim-p').value);
+            const l = parseInt(document.getElementById('dim-l').value);
+            const t = parseInt(document.getElementById('dim-t').value);
+            boxDims = { p, l, t };
+
+            document.getElementById('dim-p-val').textContent = p;
+            document.getElementById('dim-l-val').textContent = l;
+            document.getElementById('dim-t-val').textContent = t;
+
+            const maxCubes = p * l * t;
+            if (activeCubeCount > maxCubes) activeCubeCount = maxCubes;
+            updateCubesSummaryUI();
+            buildUnitCubesModel();
+            autoCheckMissionSilent();
+        }
+
+        function changeCubeCount(delta) {
+            const maxCubes = boxDims.p * boxDims.l * boxDims.t;
+            activeCubeCount = Math.max(0, Math.min(maxCubes, activeCubeCount + delta));
+            updateCubesSummaryUI();
+            buildUnitCubesModel();
+            autoCheckMissionSilent();
+        }
+
+        function resetUnitCubes() {
+            activeCubeCount = 0;
+            updateCubesSummaryUI();
+            buildUnitCubesModel();
+        }
+
+        function fillHalfCubes() {
+            const maxCubes = boxDims.p * boxDims.l * boxDims.t;
+            activeCubeCount = Math.floor(maxCubes / 2);
+            updateCubesSummaryUI();
+            buildUnitCubesModel();
+            autoCheckMissionSilent();
+        }
+
+        function fillMaxCubes() {
+            activeCubeCount = boxDims.p * boxDims.l * boxDims.t;
+            updateCubesSummaryUI();
+            buildUnitCubesModel();
+            autoCheckMissionSilent();
+        }
+
+        function updateCubesSummaryUI() {
+            const { p, l, t } = boxDims;
+            document.getElementById('current-cubes-count').textContent = activeCubeCount;
+            document.getElementById('cubes-layer-info').textContent =
+                `Kapasitas wadah: ${t} lapisan × (${p} × ${l}) = ${p * l * t} kubus satuan.`;
+        }
+
+        function updateNonBoxFill(val) {
+            nonBoxFillPercent = Math.max(0, Math.min(100, parseInt(val)));
+            const slider = document.getElementById('fill-level-slider');
+            if (slider) slider.value = nonBoxFillPercent;
+            const layers = Math.round((nonBoxFillPercent / 100) * 10);
+            document.getElementById('fill-level-badge').textContent = `${nonBoxFillPercent}% Terisi`;
+            document.getElementById('fill-level-detail').textContent = `${layers} dari 10 lapisan terpasang`;
+
+            // Perbarui status aktif tombol cepat (Kosong 0%, Setengah 50%, Penuh 100%)
+            [0, 50, 100].forEach(pct => {
+                const btn = document.getElementById(`btn-fill-${pct}`);
+                if (!btn) return;
+                btn.className = (nonBoxFillPercent === pct)
+                    ? "px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition"
+                    : "px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 transition";
+            });
+
+            if (currentMode === 'cubes') {
+                buildUnitCubesModel();
+            }
+            autoCheckMissionSilent();
+        }
+
+        function stepNonBoxFill(delta) {
+            updateNonBoxFill(nonBoxFillPercent + delta);
+        }
+
+        // =========================================================================
+        // 7. NAVIGASI TAB BANGUN RUANG, MODE, & SISTEM MISI MINI-LAB
+        // =========================================================================
+        function selectShape(shapeKey) {
+            currentShape = shapeKey;
+            currentMissionIdx = 0;
+            foundElements.faces.clear();
+            foundElements.edges.clear();
+            foundElements.vertices.clear();
+
+            // Update styling tab atas
+            document.querySelectorAll('.shape-tab').forEach(btn => {
+                btn.className = "shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+            });
+            document.getElementById(`tab-${shapeKey}`).className =
+                "shape-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm";
+
+            const data = SHAPES_DATA[shapeKey];
+            document.getElementById('real-world-title').textContent = data.realTitle;
+            document.getElementById('real-world-desc').textContent = data.realDesc;
+            document.getElementById('real-world-icon').innerHTML = `<i class="fa-solid ${data.realIcon}"></i>`;
+            document.getElementById('unfold-insight-text').textContent = data.unfoldInsight;
+
+            // Update Lembar Pengamatan
+            document.getElementById('obs-shape-name').textContent = data.name;
+            document.getElementById('obs-face-desc').textContent = data.obsFace;
+            document.getElementById('obs-face-count').textContent = data.facesCount;
+            document.getElementById('obs-edge-desc').textContent = data.obsEdge;
+            document.getElementById('obs-edge-count').textContent = data.edgesCount;
+            document.getElementById('obs-vertex-desc').textContent = data.obsVertex;
+            document.getElementById('obs-vertex-count').textContent = data.verticesCount;
+            document.getElementById('cpa-bridge-text').textContent = data.bridgeText;
+
+            // Atur default dimensi kubus satuan
+            if (shapeKey === 'kubus') {
+                boxDims = { p: 2, l: 2, t: 2 };
+                activeCubeCount = 4;
+            } else if (shapeKey === 'balok') {
+                boxDims = { p: 3, l: 2, t: 2 };
+                activeCubeCount = 6;
+            }
+            document.getElementById('dim-p').value = boxDims.p;
+            document.getElementById('dim-l').value = boxDims.l;
+            document.getElementById('dim-t').value = boxDims.t;
+            updateCubesSummaryUI();
+
+            // Tampilkan panel kubus satuan sesuai jenis bangun
+            const isBox = (shapeKey === 'kubus' || shapeKey === 'balok');
+            document.getElementById('cubes-interactive-panel').classList.toggle('hidden', !isBox);
+            document.getElementById('cubes-nonbox-msg').classList.toggle('hidden', isBox);
+            document.getElementById('cubes-box-actions').classList.toggle('hidden', !isBox);
+
+            if (isBox) {
+                document.getElementById('cubes-title').textContent = "Susun Kubus Satuan (1 × 1 × 1)";
+                document.getElementById('cubes-subtitle').textContent = "Tambahkan atau kurangi kubus satuan secara konkret untuk merasakan konsep isi (volume)!";
+            } else {
+                document.getElementById('cubes-title').textContent = "Susun Blok Lapisan Konkret";
+                document.getElementById('cubes-subtitle').textContent = `Tumpuk lapisan demi lapisan pada ${data.name} untuk merasakan bagaimana volume terbentuk!`;
+                document.getElementById('nonbox-title').textContent = `Susun Lapisan Blok ${data.name}`;
+                const nonBoxTexts = {
+                    prisma: "Pada Prisma Segitiga, setiap lapisan segitiga memiliki ukuran yang sama besar dari bawah ke atas, sehingga volumenya adalah Luas Alas Segitiga × Tinggi Prisma.",
+                    limas: "Susun 10 tingkat blok persegi menuju puncak! Secara konkret, isi 1 Limas tepat sama dengan 1/3 dari Balok/Prisma yang alas dan tingginya sama.",
+                    tabung: "Tumpukan 10 cakram lingkaran yang kongruen membentuk Tabung utuh, membuktikan bahwa Volume Tabung = Luas Lingkaran Alas (πr²) × Tinggi (t).",
+                    kerucut: "Susun cakram lingkaran yang makin mengecil ke puncak! Dibutuhkan tepat 3 kali takaran penuh Kerucut untuk memenuhi 1 Tabung yang alas dan tingginya sama.",
+                    bola: "Tumpuk cakram dari kutub bawah ke atas! Atur 50% (5 lapisan) untuk melihat Belahan Bola (Hemisphere), atau 100% untuk Bola utuh."
+                };
+                document.getElementById('nonbox-explanation').textContent = nonBoxTexts[shapeKey] || "";
+                updateNonBoxFill(100);
+            }
+
+            document.getElementById('unfold-slider').value = 0;
+            document.getElementById('unfold-percent').textContent = "0% Terbuka";
+
+            updateElementCounters();
+            renderMissionCard();
+            buildCurrentScene();
+        }
+
+        function setMode(modeKey) {
+            currentMode = modeKey;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = "mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition";
+            });
+            document.getElementById(`mode-${modeKey}`).className =
+                "mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm transition";
+
+            document.getElementById('ctrl-elements').classList.toggle('hidden', modeKey !== 'elements');
+            document.getElementById('ctrl-unfold').classList.toggle('hidden', modeKey !== 'unfold');
+            document.getElementById('ctrl-cubes').classList.toggle('hidden', modeKey !== 'cubes');
+
+            buildCurrentScene();
+        }
+
+        function setSkin(skin) {
+            currentSkin = skin;
+            document.getElementById('btn-skin-real').className = skin === 'real'
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm border border-slate-200 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+            document.getElementById('btn-skin-math').className = skin === 'math'
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-600 shadow-sm border border-slate-200 transition"
+                : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+
+            buildCurrentScene();
+        }
+
+        // --- Render & Evaluasi Misi Mini-Lab ---
+        function renderMissionCard() {
+            const missions = SHAPES_DATA[currentShape].missions;
+            const m = missions[currentMissionIdx];
+            const isDone = completedMissions.has(m.id);
+
+            document.getElementById('mission-progress-badge').textContent = `Misi ${currentMissionIdx + 1} / ${missions.length}`;
+            document.getElementById('mission-tag').textContent = `Tantangan #${currentMissionIdx + 1}`;
+            document.getElementById('mission-title').textContent = m.title;
+            document.getElementById('mission-desc').textContent = m.desc;
+
+            const statusEl = document.getElementById('mission-status');
+            if (isDone) {
+                statusEl.className = "text-xs font-extrabold text-emerald-600";
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Selesai`;
+            } else {
+                statusEl.className = "text-xs font-bold text-slate-400";
+                statusEl.innerHTML = `<i class="fa-regular fa-circle"></i> Belum Selesai`;
+            }
+
+            document.getElementById('btn-prev-mission').disabled = (currentMissionIdx === 0);
+            document.getElementById('btn-next-mission').disabled = (currentMissionIdx === missions.length - 1);
+        }
+
+        function evaluateMissionCondition(m) {
+            if (m.type === 'find_faces') return foundElements.faces.size >= m.target;
+            if (m.type === 'find_edges') return foundElements.edges.size >= m.target;
+            if (m.type === 'find_vertices') return foundElements.vertices.size >= m.target;
+            if (m.type === 'unfold_100') {
+                return currentMode === 'unfold' && parseInt(document.getElementById('unfold-slider').value) >= 95;
+            }
+            if (m.type === 'build_cubes') {
+                return currentMode === 'cubes' && activeCubeCount === m.targetCount;
+            }
+            if (m.type === 'fill_check') {
+                return currentMode === 'cubes' && (nonBoxFillPercent === 50 || nonBoxFillPercent === 100);
+            }
+            return false;
+        }
+
+        function autoCheckMissionSilent() {
+            const m = SHAPES_DATA[currentShape].missions[currentMissionIdx];
+            if (!completedMissions.has(m.id) && evaluateMissionCondition(m)) {
+                completeMission(m);
+            }
+        }
+
+        function checkCurrentMission() {
+            const m = SHAPES_DATA[currentShape].missions[currentMissionIdx];
+            if (completedMissions.has(m.id)) {
+                showCanvasToast("Misi ini sudah kamu selesaikan!");
+                return;
+            }
+            if (evaluateMissionCondition(m)) {
+                completeMission(m);
+            } else {
+                showCanvasToast("Belum tercapai! Ikuti petunjuk misi di sebelah kanan.");
+            }
+        }
+
+        function completeMission(m) {
+            completedMissions.add(m.id);
+            score += 50;
+            document.getElementById('score-display').textContent = score;
+            renderMissionCard();
+
+            document.getElementById('cel-title').textContent = m.title;
+            document.getElementById('cel-desc').textContent = `Kamu berhasil membuktikan konsep konkret pada ${SHAPES_DATA[currentShape].name}!`;
+            document.getElementById('celebration-modal').classList.remove('hidden');
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration-modal').classList.add('hidden');
+            const missions = SHAPES_DATA[currentShape].missions;
+            if (currentMissionIdx < missions.length - 1) {
+                nextMission();
+            }
+        }
+
+        function prevMission() {
+            if (currentMissionIdx > 0) {
+                currentMissionIdx--;
+                renderMissionCard();
+            }
+        }
+
+        function nextMission() {
+            const missions = SHAPES_DATA[currentShape].missions;
+            if (currentMissionIdx < missions.length - 1) {
+                currentMissionIdx++;
+                renderMissionCard();
+            }
+        }
+
+        function toggleGuideModal() {
+            document.getElementById('guide-modal').classList.toggle('hidden');
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            initThreeJS();
+            selectShape('kubus');
+        };
+    </script>
+</body>
+</html>
