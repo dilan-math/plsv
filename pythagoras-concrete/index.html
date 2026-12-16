@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembuktian Teorema Pythagoras - Simulasi Air</title>
+    <!-- Menggunakan Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Kustomisasi Range Slider agar nyaman disentuh di layar sentuh maupun desktop */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+            border: 2px solid #ffffff;
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        canvas {
+            touch-action: none; /* Mencegah scroll halaman saat memutar langsung di canvas */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+                    <!-- Ikon Segitiga Siku-siku -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16L4 4v16z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 15h5v5" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Roda Air Teorema Pythagoras</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Demonstrasi Visual Konservasi Volume Fluida</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    Posisi Awal (a² &amp; b² Penuh)
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri: Area Simulasi Interaktif (Canvas) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <!-- Bar Informasi Atas Canvas -->
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                        </svg>
+                        <span><strong>Seret (drag)</strong> roda akrilik di layar atau gunakan tombol putar untuk menuang air.</span>
+                    </div>
+                    <div class="font-mono-code font-semibold text-slate-700 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">
+                        Sudut: <span id="angleReadoutTop" class="text-sky-600">0°</span>
+                    </div>
+                </div>
+
+                <!-- Wadah Canvas Responsif -->
+                <div id="canvasContainer" class="relative w-full h-[420px] sm:h-[500px] lg:h-[560px] bg-gradient-to-b from-slate-100/70 to-slate-200/60 flex items-center justify-center cursor-grab active:cursor-grabbing">
+                    <canvas id="pythagorasCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- Indikator Arah Gravitasi di pojok -->
+                    <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-xl px-3 py-2 shadow-sm flex items-center gap-2 pointer-events-none">
+                        <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            </svg>
+                        </div>
+                        <div class="text-[11px] leading-tight">
+                            <div class="font-bold text-slate-700">Gravitasi Bumi</div>
+                            <div class="text-slate-500">Permukaan air selalu datar</div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Cepat Putar di dalam Canvas -->
+                    <button id="quickFlipBtn" class="absolute bottom-3 right-3 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-sky-600/25 flex items-center gap-2 transition-all">
+                        <svg id="flipIcon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span id="quickFlipLabel">Tuang ke c² (180°)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Panel Kontrol Sederhana & Konsep Inti -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- Kartu Konsep Utama -->
+            <div class="bg-gradient-to-br from-sky-600 to-blue-700 rounded-2xl p-5 text-white shadow-md">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sky-200 text-xs font-semibold uppercase tracking-wider mb-1">Penemuan Rumus</div>
+                        <div class="font-mono-code text-2xl sm:text-3xl font-extrabold tracking-tight">
+                            a² + b² = c²
+                        </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-sky-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-sky-100 text-xs sm:text-sm mt-3 leading-relaxed">
+                    Putar roda akrilik untuk melihat bagaimana air dari dua persegi kecil (<strong>a²</strong> dan <strong>b²</strong>) mengalir melalui celah sudut dan tepat memenuhi persegi besar (<strong>c²</strong>) tanpa tersisa.
+                </p>
+            </div>
+
+            <!-- Panel Kontrol Interaktif -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                        Kontrol Roda &amp; Segitiga
+                    </h3>
+                    <button id="resetBtn" class="text-xs font-semibold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Reset
+                    </button>
+                </div>
+
+                <!-- Tombol Aksi Utama -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="pourToCBtn" class="bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm py-3 px-3 rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                        </svg>
+                        <span>Tuang ke c² (180°)</span>
+                    </button>
+                    <button id="pourToABBtn" class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 font-semibold text-xs sm:text-sm py-3 px-3 rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                        </svg>
+                        <span>Balikkan ke a² &amp; b²</span>
+                    </button>
+                </div>
+
+                <!-- Slider Sudut Putar -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="angleSlider" class="font-semibold text-slate-700">Sudut Kemiringan Roda</label>
+                        <span id="angleValue" class="font-mono-code font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md">0°</span>
+                    </div>
+                    <input type="range" id="angleSlider" min="0" max="360" value="0" step="1" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-mono-code">
+                        <span>0°</span>
+                        <span>90°</span>
+                        <span>180°</span>
+                        <span>270°</span>
+                        <span>360°</span>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <!-- Slider Proporsi Sisi a -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="sideASlider" class="font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>
+                            Panjang Sisi a
+                        </label>
+                        <span id="sideAValue" class="font-mono-code font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">3.0</span>
+                    </div>
+                    <input type="range" id="sideASlider" min="2" max="6" value="3" step="0.5" class="w-full">
+                </div>
+
+                <!-- Slider Proporsi Sisi b -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="sideBSlider" class="font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span>
+                            Panjang Sisi b
+                        </label>
+                        <span id="sideBValue" class="font-mono-code font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">4.0</span>
+                    </div>
+                    <input type="range" id="sideBSlider" min="2" max="6" value="4" step="0.5" class="w-full">
+                </div>
+
+                <!-- Preset Bentuk Segitiga -->
+                <div class="pt-1">
+                    <div class="text-xs font-semibold text-slate-500 mb-2">Pilih Bentuk Segitiga:</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-a="3" data-b="4" class="preset-btn py-2 px-2 text-xs font-semibold rounded-xl border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition-colors">
+                            3 : 4 : 5
+                        </button>
+                        <button type="button" data-a="2.5" data-b="6" class="preset-btn py-2 px-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors">
+                            Ramping
+                        </button>
+                        <button type="button" data-a="4" data-b="4" class="preset-btn py-2 px-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors">
+                            Sama Kaki
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * SIMULASI FISIKA FLUIDA HIDROSTATIS RODA AIR PYTHAGORAS
+         * ============================================================================
+         * Prinsip Fisika Nyata yang Diterapkan:
+         * 1. Setiap rongga persegi (A = a^2, B = b^2, C = c^2) memiliki posisi geometris
+         *    terhadap vektor gravitasi bumi (+y ke bawah pada layar).
+         * 2. Permukaan air di dalam tiap rongga dihitung secara eksak dengan memotong
+         *    poligon persegi yang berotasi terhadap bidang horizontal y = y_permukaan
+         *    (algoritma Sutherland-Hodgman + pencarian biseksi).
+         * 3. Aliran air antar-rongga TIDAK bergantung pada rumus sudut semata, melainkan
+         *    dikendalikan oleh kondisi fisik katup/celah sudut (titik sudut A dan B):
+         *    - Air hanya mengalir keluar dari rongga sumber apabila permukaan air di
+         *      rongga sumber berada LEBIH TINGGI (y layar lebih kecil) daripada titik
+         *      celah katup penghubung DAN lebih tinggi daripada permukaan air di rongga tujuan!
+         *    - Laju aliran (debit Q) sebanding dengan selisih tekanan hidrostatis (delta h).
+         * 4. Efek visual pancuran air jatuh bebas (parabola gravitasi), riak gelombang
+         *    permukaan (sloshing inertia akibat percepatan sudut), serta gelembung udara
+         *    saat air masuk ke rongga tujuan.
+         */
+
+        // --- Inisialisasi Elemen DOM ---
+        const canvas = document.getElementById('pythagorasCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        const angleSlider = document.getElementById('angleSlider');
+        const angleValue = document.getElementById('angleValue');
+        const angleReadoutTop = document.getElementById('angleReadoutTop');
+
+        const sideASlider = document.getElementById('sideASlider');
+        const sideAValue = document.getElementById('sideAValue');
+        const sideBSlider = document.getElementById('sideBSlider');
+        const sideBValue = document.getElementById('sideBValue');
+
+        const pourToCBtn = document.getElementById('pourToCBtn');
+        const pourToABBtn = document.getElementById('pourToABBtn');
+        const quickFlipBtn = document.getElementById('quickFlipBtn');
+        const quickFlipLabel = document.getElementById('quickFlipLabel');
+        const flipIcon = document.getElementById('flipIcon');
+        const resetBtn = document.getElementById('resetBtn');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+        const statusBadge = document.getElementById('statusBadge');
+
+        // --- State Simulasi Fisika ---
+        const state = {
+            a: 3.0,
+            b: 4.0,
+            angleDeg: 0,
+            angularVel: 0,          // Kecepatan sudut (derajat/frame) untuk momentum & sloshing
+            targetAngleDeg: null,
+            isAutoRotating: false,
+
+            // Volume air aktual di tiap rongga (satuan luas)
+            volA: 9.0,
+            volB: 16.0,
+            volC: 0.0,
+
+            // Debit aliran aktif (untuk visual pancuran air & gelembung)
+            flowAtoC: 0,            // Positif: A -> C, Negatif: C -> A
+            flowBtoC: 0,            // Positif: B -> C, Negatif: C -> B
+
+            // Dinamika gelombang permukaan (sloshing pendulum teredam)
+            sloshAngle: 0,          // Kemiringan gelombang permukaan air (radian)
+            sloshVel: 0,            // Kecepatan osilasi gelombang
+            ripplePhase: 0,
+
+            // Partikel gelembung udara & percikan air
+            bubbles: [],
+
+            // Interaksi Drag
+            isDragging: false,
+            dragStartAngle: 0,
+            initialAngleOnDrag: 0,
+            lastDragAngle: 0
+        };
+
+        // --- Geometri Poligon & Pemotongan Permukaan Air ---
+
+        function polygonArea(poly) {
+            let area = 0;
+            const n = poly.length;
+            if (n < 3) return 0;
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                area += poly[i].x * poly[j].y;
+                area -= poly[j].x * poly[i].y;
+            }
+            return Math.abs(area) / 2;
+        }
+
+        /**
+         * Memotong poligon di bawah garis lurus yang melewati (0, waterY) dengan kemiringan sloshSlope
+         * (di mana garis permukaan adalah y(x) = waterY + sloshSlope * (x - centerX))
+         */
+        function clipPolygonBelowSurface(poly, waterY, sloshSlope, refX) {
+            const output = [];
+            const n = poly.length;
+            if (n === 0) return output;
+
+            const surfaceYAt = (x) => waterY + sloshSlope * (x - refX);
+
+            for (let i = 0; i < n; i++) {
+                const curr = poly[i];
+                const prev = poly[(i + n - 1) % n];
+
+                const currVal = curr.y - surfaceYAt(curr.x);
+                const prevVal = prev.y - surfaceYAt(prev.x);
+
+                const currInside = currVal >= 0;
+                const prevInside = prevVal >= 0;
+
+                if (currInside) {
+                    if (!prevInside) {
+                        const denom = prevVal - currVal;
+                        const t = Math.abs(denom) > 1e-9 ? prevVal / denom : 0;
+                        output.push({
+                            x: prev.x + t * (curr.x - prev.x),
+                            y: prev.y + t * (curr.y - prev.y)
+                        });
+                    }
+                    output.push(curr);
+                } else if (prevInside) {
+                    const denom = prevVal - currVal;
+                    const t = Math.abs(denom) > 1e-9 ? prevVal / denom : 0;
+                    output.push({
+                        x: prev.x + t * (curr.x - prev.x),
+                        y: prev.y + t * (curr.y - prev.y)
+                    });
+                }
+            }
+            return output;
+        }
+
+        /**
+         * Mencari ketinggian garis permukaan air (waterY) agar luas bagian terendam
+         * tepat sama dengan targetArea, memperhitungkan kemiringan sloshing
+         */
+        function findWaterSurfaceY(poly, targetArea, sloshSlope = 0, refX = 0) {
+            const totalArea = polygonArea(poly);
+            let minY = Infinity, maxY = -Infinity;
+            for (const p of poly) {
+                const effY = p.y - sloshSlope * (p.x - refX);
+                if (effY < minY) minY = effY;
+                if (effY > maxY) maxY = effY;
+            }
+
+            if (targetArea <= 1e-5) return maxY + 2;
+            if (targetArea >= totalArea - 1e-5) return minY - 2;
+
+            let low = minY;
+            let high = maxY;
+            for (let iter = 0; iter < 30; iter++) {
+                const mid = (low + high) / 2;
+                const subPoly = clipPolygonBelowSurface(poly, mid, sloshSlope, refX);
+                const area = polygonArea(subPoly);
+                if (area < targetArea) {
+                    high = mid;
+                } else {
+                    low = mid;
+                }
+            }
+            return (low + high) / 2;
+        }
+
+        /**
+         * Menghitung titik potong garis permukaan air dengan batas poligon rongga
+         * (digunakan untuk menggambar garis permukaan air yang presisi dan menentukan titik jatuh pancuran)
+         */
+        function getWaterSurfaceSegment(poly, waterY, sloshSlope, refX) {
+            const surfaceYAt = (x) => waterY + sloshSlope * (x - refX);
+            const intersections = [];
+            const n = poly.length;
+
+            for (let i = 0; i < n; i++) {
+                const p1 = poly[i];
+                const p2 = poly[(i + 1) % n];
+                const d1 = p1.y - surfaceYAt(p1.x);
+                const d2 = p2.y - surfaceYAt(p2.x);
+
+                if ((d1 <= 0 && d2 >= 0) || (d1 >= 0 && d2 <= 0)) {
+                    const denom = d1 - d2;
+                    if (Math.abs(denom) > 1e-7) {
+                        const t = d1 / denom;
+                        if (t >= -0.001 && t <= 1.001) {
+                            intersections.push({
+                                x: p1.x + t * (p2.x - p1.x),
+                                y: p1.y + t * (p2.y - p1.y)
+                            });
+                        }
+                    }
+                }
+            }
+
+            if (intersections.length >= 2) {
+                intersections.sort((a, b) => a.x - b.x);
+                return [intersections[0], intersections[intersections.length - 1]];
+            }
+            return null;
+        }
+
+        function transformPoint(pt, center, scale, rad) {
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            const rx = pt.x * cos - pt.y * sin;
+            const ry = pt.x * sin + pt.y * cos;
+            return {
+                x: center.x + rx * scale,
+                y: center.y + ry * scale
+            };
+        }
+
+        /**
+         * Menghitung seluruh geometri lokal (dalam satuan segitiga) untuk A, B, dan C
+         */
+        function getLocalGeometry(a, b) {
+            const c = Math.hypot(a, b);
+            const xC = (a * a) / c;
+            const yC = (a * b) / c;
+
+            // Sisi miring AB horizontal di bagian atas saat 0°
+            const pA = { x: -c / 2, y: 0 };
+            const pB = { x: c / 2, y: 0 };
+            const pC = { x: -c / 2 + xC, y: yC };
+
+            // Persegi C (menempel pada sisi miring AB ke atas)
+            const sqC = [
+                { x: pA.x, y: pA.y },
+                { x: pB.x, y: pB.y },
+                { x: pB.x, y: pB.y - c },
+                { x: pA.x, y: pA.y - c }
+            ];
+
+            // Persegi A (menempel pada sisi AC ke kiri-bawah)
+            const vAC = { x: pC.x - pA.x, y: pC.y - pA.y };
+            const nAC = { x: -vAC.y, y: vAC.x };
+            const sqA = [
+                { x: pA.x, y: pA.y },
+                { x: pC.x, y: pC.y },
+                { x: pC.x + nAC.x, y: pC.y + nAC.y },
+                { x: pA.x + nAC.x, y: pA.y + nAC.y }
+            ];
+
+            // Persegi B (menempel pada sisi CB ke kanan-bawah)
+            const vCB = { x: pB.x - pC.x, y: pB.y - pC.y };
+            const nCB = { x: -vCB.y, y: vCB.x };
+            const sqB = [
+                { x: pC.x, y: pC.y },
+                { x: pB.x, y: pB.y },
+                { x: pB.x + nCB.x, y: pB.y + nCB.y },
+                { x: pC.x + nCB.x, y: pC.y + nCB.y }
+            ];
+
+            // Titik tengah saluran/celah penghubung di dekat sudut A dan sudut B
+            const gateA = {
+                x: pA.x + (nAC.x / a) * 0.12 - 0.05,
+                y: pA.y + (nAC.y / a) * 0.12 - 0.12
+            };
+            const gateB = {
+                x: pB.x + (nCB.x / b) * 0.12 + 0.05,
+                y: pB.y + (nCB.y / b) * 0.12 - 0.12
+            };
+
+            return { pA, pB, pC, sqA, sqB, sqC, gateA, gateB, c };
+        }
+
+        /**
+         * Simulasi fisika hidrostatis: menghitung aliran air berdasarkan ketinggian aktual
+         * permukaan air terhadap katup penghubung di sudut A dan sudut B.
+         */
+        function stepFluidPhysics(dt) {
+            const a = state.a;
+            const b = state.b;
+            const areaA = a * a;
+            const areaB = b * b;
+            const areaC = areaA + areaB;
+            const rad = (state.angleDeg * Math.PI) / 180;
+
+            const geom = getLocalGeometry(a, b);
+            const unitCenter = { x: 0, y: 0 };
+
+            // Transformasi poligon ke ruang orientasi gravitasi (skala = 1)
+            const polyA = geom.sqA.map(p => transformPoint(p, unitCenter, 1, rad));
+            const polyB = geom.sqB.map(p => transformPoint(p, unitCenter, 1, rad));
+            const polyC = geom.sqC.map(p => transformPoint(p, unitCenter, 1, rad));
+
+            const gateAPos = transformPoint(geom.gateA, unitCenter, 1, rad);
+            const gateBPos = transformPoint(geom.gateB, unitCenter, 1, rad);
+
+            // Hitung elevasi permukaan air aktual (dalam koordinat +y ke bawah)
+            // Nilai y lebih kecil = posisi secara fisik lebih tinggi melawan gravitasi
+            const surfYA = findWaterSurfaceY(polyA, state.volA, 0, 0);
+            const surfYB = findWaterSurfaceY(polyB, state.volB, 0, 0);
+            const surfYC = findWaterSurfaceY(polyC, state.volC, 0, 0);
+
+            // Konduktivitas aliran katup sudut
+            const kFlow = 2.8;
+            let dFlowA = 0; // + berarti mengalir dari A ke C; - berarti dari C ke A
+            let dFlowB = 0; // + berarti mengalir dari B ke C; - berarti dari C ke B
+
+            // 1. Cek aliran antara Rongga A dan Rongga C melalui celah sudut A
+            if (state.volA > 0.001 && surfYA < gateAPos.y && surfYA < surfYC - 0.02) {
+                // Permukaan air di A lebih tinggi dari celah katup A & lebih tinggi dari air di C
+                const head = Math.min(gateAPos.y - surfYA, surfYC - surfYA);
+                dFlowA = kFlow * Math.sqrt(Math.max(0, head)) * dt;
+                dFlowA = Math.min(dFlowA, state.volA, areaC - state.volC);
+            } else if (state.volC > 0.001 && surfYC < gateAPos.y && surfYC < surfYA - 0.02) {
+                // Permukaan air di C lebih tinggi dari celah katup A & lebih tinggi dari air di A
+                const head = Math.min(gateAPos.y - surfYC, surfYA - surfYC);
+                dFlowA = -kFlow * Math.sqrt(Math.max(0, head)) * dt;
+                dFlowA = -Math.min(-dFlowA, state.volC, areaA - state.volA);
+            }
+
+            // 2. Cek aliran antara Rongga B dan Rongga C melalui celah sudut B
+            if (state.volB > 0.001 && surfYB < gateBPos.y && surfYB < surfYC - 0.02) {
+                const head = Math.min(gateBPos.y - surfYB, surfYC - surfYB);
+                dFlowB = kFlow * Math.sqrt(Math.max(0, head)) * dt;
+                dFlowB = Math.min(dFlowB, state.volB, areaC - state.volC - Math.max(0, dFlowA));
+            } else if (state.volC > 0.001 && surfYC < gateBPos.y && surfYC < surfYB - 0.02) {
+                const head = Math.min(gateBPos.y - surfYC, surfYB - surfYC);
+                dFlowB = -kFlow * Math.sqrt(Math.max(0, head)) * dt;
+                dFlowB = -Math.min(-dFlowB, state.volC - Math.max(0, -dFlowA), areaB - state.volB);
+            }
+
+            // Terapkan perpindahan volume fluida
+            state.volA -= dFlowA;
+            state.volB -= dFlowB;
+            state.volC += (dFlowA + dFlowB);
+
+            // Jaga konservasi massa total (volA + volB + volC === a^2 + b^2) tanpa galat pembulatan
+            state.volA = Math.max(0, Math.min(areaA, state.volA));
+            state.volB = Math.max(0, Math.min(areaB, state.volB));
+            state.volC = Math.max(0, Math.min(areaC, areaC - state.volA - state.volB));
+
+            // Simpan debit sesaat (per detik) untuk visual pancuran air
+            const instFlowA = dFlowA / dt;
+            const instFlowB = dFlowB / dt;
+            state.flowAtoC += (instFlowA - state.flowAtoC) * 0.25;
+            state.flowBtoC += (instFlowB - state.flowBtoC) * 0.25;
+        }
+
+        // --- Pengaturan Ukuran Canvas (High-DPI) ---
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- Fungsi Menggambar Simulasi ---
+        function drawSimulation() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const a = state.a;
+            const b = state.b;
+            const rad = (state.angleDeg * Math.PI) / 180;
+            const geom = getLocalGeometry(a, b);
+            const c = geom.c;
+
+            // Hitung skala proporsional agar roda selalu muat di layar
+            const allLocalPts = [...geom.sqA, ...geom.sqB, ...geom.sqC];
+            let maxR = 0;
+            for (const pt of allLocalPts) {
+                const dist = Math.hypot(pt.x, pt.y);
+                if (dist > maxR) maxR = dist;
+            }
+            const margin = 38;
+            const availableRadius = Math.min(width, height) / 2 - margin;
+            const scale = Math.max(12, availableRadius / maxR);
+            const center = { x: width / 2, y: height / 2 };
+
+            // Transformasi poligon ke koordinat piksel layar
+            const triScreen = [
+                transformPoint(geom.pA, center, scale, rad),
+                transformPoint(geom.pB, center, scale, rad),
+                transformPoint(geom.pC, center, scale, rad)
+            ];
+            const sqAScreen = geom.sqA.map(p => transformPoint(p, center, scale, rad));
+            const sqBScreen = geom.sqB.map(p => transformPoint(p, center, scale, rad));
+            const sqCScreen = geom.sqC.map(p => transformPoint(p, center, scale, rad));
+
+            const gateAScreen = transformPoint(geom.gateA, center, scale, rad);
+            const gateBScreen = transformPoint(geom.gateB, center, scale, rad);
+
+            // 1. Gambar Cincin Roda Akrilik Luar & Poros Tengah
+            drawAcrylicWheelRing(center, availableRadius + 14, rad);
+
+            // 2. Gambar Latar Rongga Akrilik
+            drawCavityBase(sqAScreen, 'rgba(16, 185, 129, 0.06)');
+            drawCavityBase(sqBScreen, 'rgba(245, 158, 11, 0.06)');
+            drawCavityBase(sqCScreen, 'rgba(14, 165, 233, 0.06)');
+
+            // 3. Gambar Air di Masing-Masing Rongga (dengan permukaan horizontal gravitasi + sloshing)
+            const scaleSq = scale * scale;
+            const sloshSlope = Math.tan(state.sloshAngle);
+
+            const surfInfoA = drawWaterInCavity(
+                sqAScreen,
+                state.volA * scaleSq,
+                sloshSlope,
+                '#38bdf8',
+                '#0284c7',
+                Math.abs(state.flowAtoC) > 0.08
+            );
+            const surfInfoB = drawWaterInCavity(
+                sqBScreen,
+                state.volB * scaleSq,
+                sloshSlope,
+                '#38bdf8',
+                '#0284c7',
+                Math.abs(state.flowBtoC) > 0.08
+            );
+            const surfInfoC = drawWaterInCavity(
+                sqCScreen,
+                state.volC * scaleSq,
+                sloshSlope,
+                '#0ea5e9',
+                '#1d4ed8',
+                (Math.abs(state.flowAtoC) + Math.abs(state.flowBtoC)) > 0.08
+            );
+
+            // 4. Gambar Pancuran Air Jatuh Bebas Saat Mengalir Melewati Katup Sudut
+            drawFallingStreams(gateAScreen, gateBScreen, surfInfoA, surfInfoB, surfInfoC, scale);
+
+            // 5. Gambar Gelembung Udara di Dalam Air Saat Terjadi Aliran
+            updateAndDrawBubbles();
+
+            // 6. Gambar Katup / Celah Penghubung di Sudut A dan B
+            drawCornerValves(triScreen, sqAScreen, sqBScreen, sqCScreen, scale);
+
+            // 7. Gambar Dinding Akrilik Persegi dengan Efek Kilau Kaca
+            drawAcrylicFrame(sqAScreen, '#059669');
+            drawAcrylicFrame(sqBScreen, '#d97706');
+            drawAcrylicFrame(sqCScreen, '#0369a1');
+
+            // 8. Gambar Segitiga Siku-Siku Utama di Tengah
+            drawRightTriangle(triScreen);
+
+            // 9. Gambar Label Bersih (a², b², c², a, b, c)
+            drawCleanLabels(sqAScreen, sqBScreen, sqCScreen, triScreen);
+        }
+
+        function drawAcrylicWheelRing(center, radius, rad) {
+            ctx.save();
+            // Bayangan halus roda
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Penanda derajat pada bingkai roda
+            for (let deg = 0; deg < 360; deg += 15) {
+                const a = rad + (deg * Math.PI) / 180;
+                const isMajor = deg % 90 === 0;
+                const innerR = isMajor ? radius - 9 : radius - 4;
+                ctx.beginPath();
+                ctx.moveTo(center.x + Math.cos(a) * innerR, center.y + Math.sin(a) * innerR);
+                ctx.lineTo(center.x + Math.cos(a) * (radius + 2), center.y + Math.sin(a) * (radius + 2));
+                ctx.strokeStyle = deg === 0 ? '#0284c7' : 'rgba(100, 116, 139, 0.45)';
+                ctx.lineWidth = isMajor ? 2.5 : 1.2;
+                ctx.stroke();
+            }
+
+            // Kenop pegangan putar di posisi 0°
+            const knobX = center.x + Math.cos(rad - Math.PI / 2) * radius;
+            const knobY = center.y + Math.sin(rad - Math.PI / 2) * radius;
+            ctx.beginPath();
+            ctx.arc(knobX, knobY, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#0284c7';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawCavityBase(poly, fillColor) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(poly[0].x, poly[0].y);
+            for (let i = 1; i < poly.length; i++) {
+                ctx.lineTo(poly[i].x, poly[i].y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /**
+         * Menggambar air di dalam poligon persegi dengan permukaan datar terhadap gravitasi
+         * serta riak gelombang saat terjadi aliran atau rotasi.
+         * Mengembalikan informasi ketinggian permukaan (waterY & segment) untuk pancuran air.
+         */
+        function drawWaterInCavity(poly, targetPixelArea, sloshSlope, topColor, bottomColor, isTurbulent) {
+            const totalArea = polygonArea(poly);
+            let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity, sumX = 0;
+            for (const p of poly) {
+                if (p.y < minY) minY = p.y;
+                if (p.y > maxY) maxY = p.y;
+                if (p.x < minX) minX = p.x;
+                if (p.x > maxX) maxX = p.x;
+                sumX += p.x;
+            }
+            const refX = sumX / poly.length;
+
+            if (targetPixelArea <= 0.5 || totalArea <= 0.5) {
+                return { waterY: maxY, isFull: false, isEmpty: true, segment: null };
+            }
+
+            const isFull = targetPixelArea >= totalArea * 0.994;
+            const waterY = isFull
+                ? minY - 2
+                : findWaterSurfaceY(poly, Math.min(targetPixelArea, totalArea), sloshSlope, refX);
+
+            const segment = isFull ? null : getWaterSurfaceSegment(poly, waterY, sloshSlope, refX);
+
+            ctx.save();
+            // Klip ke dalam bentuk rongga persegi
+            ctx.beginPath();
+            ctx.moveTo(poly[0].x, poly[0].y);
+            for (let i = 1; i < poly.length; i++) {
+                ctx.lineTo(poly[i].x, poly[i].y);
+            }
+            ctx.closePath();
+            ctx.clip();
+
+            const grad = ctx.createLinearGradient(0, minY, 0, maxY);
+            grad.addColorStop(0, topColor);
+            grad.addColorStop(1, bottomColor);
+
+            ctx.beginPath();
+            if (isFull) {
+                ctx.rect(minX - 15, minY - 15, (maxX - minX) + 30, (maxY - minY) + 30);
+            } else {
+                const rippleAmp = isTurbulent ? 2.2 : Math.min(3.0, Math.abs(state.sloshVel) * 18);
+                const step = 5;
+                ctx.moveTo(minX - 15, maxY + 20);
+                for (let x = minX - 15; x <= maxX + 15; x += step) {
+                    const baseSurfaceY = waterY + sloshSlope * (x - refX);
+                    const wave = Math.sin(x * 0.11 + state.ripplePhase) * rippleAmp
+                               + Math.cos(x * 0.06 - state.ripplePhase * 0.7) * (rippleAmp * 0.4);
+                    ctx.lineTo(x, baseSurfaceY + wave);
+                }
+                ctx.lineTo(maxX + 15, maxY + 20);
+            }
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Lapisan kilau meniskus pada permukaan air
+            if (!isFull && targetPixelArea > totalArea * 0.01) {
+                const rippleAmp = isTurbulent ? 2.2 : Math.min(3.0, Math.abs(state.sloshVel) * 18);
+                const step = 5;
+                ctx.beginPath();
+                for (let x = minX - 15; x <= maxX + 15; x += step) {
+                    const baseSurfaceY = waterY + sloshSlope * (x - refX);
+                    const wave = Math.sin(x * 0.11 + state.ripplePhase) * rippleAmp
+                               + Math.cos(x * 0.06 - state.ripplePhase * 0.7) * (rippleAmp * 0.4);
+                    if (x === minX - 15) ctx.moveTo(x, baseSurfaceY + wave);
+                    else ctx.lineTo(x, baseSurfaceY + wave);
+                }
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            return { waterY, isFull, isEmpty: false, segment };
+        }
+
+        /**
+         * Menggambar aliran pancuran air yang jatuh bebas ke bawah mengikuti gravitasi
+         * dari celah katup menuju permukaan air di rongga tujuan.
+         */
+        function drawFallingStreams(gateA, gateB, surfA, surfB, surfC, scale) {
+            const renderStream = (startPt, targetSurf, flowRate) => {
+                const absFlow = Math.abs(flowRate);
+                if (absFlow < 0.06 || targetSurf.isFull) return;
+
+                // Titik jatuh berada tepat di bawah katup (gravitasi lurus ke bawah)
+                const endY = Math.max(startPt.y + 4, targetSurf.waterY);
+                if (endY <= startPt.y + 3) return;
+
+                const streamWidth = Math.min(scale * 0.16, Math.max(2.5, absFlow * 2.4));
+
+                ctx.save();
+                const streamGrad = ctx.createLinearGradient(startPt.x, startPt.y, startPt.x, endY);
+                streamGrad.addColorStop(0, 'rgba(56, 189, 248, 0.92)');
+                streamGrad.addColorStop(1, 'rgba(2, 132, 199, 0.75)');
+
+                ctx.beginPath();
+                ctx.moveTo(startPt.x, startPt.y);
+                // Sedikit lengkungan halus + getaran aliran
+                const wobble = Math.sin(state.ripplePhase * 1.5) * 1.2;
+                ctx.quadraticCurveTo(
+                    startPt.x + wobble,
+                    (startPt.y + endY) / 2,
+                    startPt.x,
+                    endY
+                );
+                ctx.strokeStyle = streamGrad;
+                ctx.lineWidth = streamWidth;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Inti kilau putih tipis di tengah pancuran air
+                ctx.beginPath();
+                ctx.moveTo(startPt.x, startPt.y);
+                ctx.lineTo(startPt.x, endY);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.lineWidth = streamWidth * 0.32;
+                ctx.stroke();
+
+                // Percikan busa kecil di titik tumbukan permukaan air
+                ctx.beginPath();
+                ctx.ellipse(startPt.x, endY, streamWidth * 1.5, 2.5, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+                ctx.fill();
+
+                // Hasilkan gelembung udara yang naik di rongga tujuan
+                if (Math.random() < Math.min(0.65, absFlow * 0.35)) {
+                    state.bubbles.push({
+                        x: startPt.x + (Math.random() - 0.5) * streamWidth * 2,
+                        y: endY + 4 + Math.random() * 14,
+                        r: 1.5 + Math.random() * 2.2,
+                        vy: -(0.6 + Math.random() * 1.1),
+                        life: 1.0,
+                        minY: endY
+                    });
+                }
+
+                ctx.restore();
+            };
+
+            // Jika mengalir dari A ke C -> jatuh di dalam rongga C; jika C ke A -> jatuh di dalam rongga A
+            if (state.flowAtoC > 0.06) {
+                renderStream(gateA, surfC, state.flowAtoC);
+            } else if (state.flowAtoC < -0.06) {
+                renderStream(gateA, surfA, state.flowAtoC);
+            }
+
+            // Jika mengalir dari B ke C -> jatuh di dalam rongga C; jika C ke B -> jatuh di dalam rongga B
+            if (state.flowBtoC > 0.06) {
+                renderStream(gateB, surfC, state.flowBtoC);
+            } else if (state.flowBtoC < -0.06) {
+                renderStream(gateB, surfB, state.flowBtoC);
+            }
+        }
+
+        function updateAndDrawBubbles() {
+            ctx.save();
+            for (let i = state.bubbles.length - 1; i >= 0; i--) {
+                const b = state.bubbles[i];
+                b.y += b.vy;
+                b.x += Math.sin(state.ripplePhase + i) * 0.25;
+                b.life -= 0.025;
+
+                if (b.life <= 0 || b.y <= b.minY) {
+                    state.bubbles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${b.life * 0.65})`;
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Menggambar celah katup sudut tempat air berpindah antar-rongga
+         */
+        function drawCornerValves(tri, sqA, sqB, sqC, scale) {
+            const drawValve = (cornerPt, p1, p2, activeFlow) => {
+                const d1 = { x: p1.x - cornerPt.x, y: p1.y - cornerPt.y };
+                const len1 = Math.hypot(d1.x, d1.y) || 1;
+                const c1 = {
+                    x: cornerPt.x + (d1.x / len1) * Math.min(13, len1 * 0.22),
+                    y: cornerPt.y + (d1.y / len1) * Math.min(13, len1 * 0.22)
+                };
+
+                const d2 = { x: p2.x - cornerPt.x, y: p2.y - cornerPt.y };
+                const len2 = Math.hypot(d2.x, d2.y) || 1;
+                const c2 = {
+                    x: cornerPt.x + (d2.x / len2) * Math.min(13, len2 * 0.22),
+                    y: cornerPt.y + (d2.y / len2) * Math.min(13, len2 * 0.22)
+                };
+
+                const isFlowing = Math.abs(activeFlow) > 0.06;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(c1.x, c1.y);
+                ctx.quadraticCurveTo(cornerPt.x, cornerPt.y, c2.x, c2.y);
+                ctx.strokeStyle = isFlowing ? '#0284c7' : '#94a3b8';
+                ctx.lineWidth = Math.max(6, scale * 0.16);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                ctx.strokeStyle = isFlowing ? '#7dd3fc' : '#f1f5f9';
+                ctx.lineWidth = Math.max(2.5, scale * 0.07);
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            drawValve(tri[0], sqA[3], sqC[3], state.flowAtoC);
+            drawValve(tri[1], sqB[2], sqC[2], state.flowBtoC);
+        }
+
+        function drawAcrylicFrame(poly, borderColor) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(poly[0].x, poly[0].y);
+            for (let i = 1; i < poly.length; i++) {
+                ctx.lineTo(poly[i].x, poly[i].y);
+            }
+            ctx.closePath();
+
+            // Bingkai tebal akrilik
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Garis refleksi kaca bagian dalam
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Baut sudut kecil
+            for (const pt of poly) {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#475569';
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawRightTriangle(tri) {
+            const [pA, pB, pC] = tri;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.lineTo(pC.x, pC.y);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Tanda sudut siku-siku 90° di titik pC
+            const uCA = { x: pA.x - pC.x, y: pA.y - pC.y };
+            const lenCA = Math.hypot(uCA.x, uCA.y) || 1;
+            const uCB = { x: pB.x - pC.x, y: pB.y - pC.y };
+            const lenCB = Math.hypot(uCB.x, uCB.y) || 1;
+
+            const boxSize = Math.min(14, lenCA * 0.22, lenCB * 0.22);
+            const v1 = { x: (uCA.x / lenCA) * boxSize, y: (uCA.y / lenCA) * boxSize };
+            const v2 = { x: (uCB.x / lenCB) * boxSize, y: (uCB.y / lenCB) * boxSize };
+
+            ctx.beginPath();
+            ctx.moveTo(pC.x + v1.x, pC.y + v1.y);
+            ctx.lineTo(pC.x + v1.x + v2.x, pC.y + v1.y + v2.y);
+            ctx.lineTo(pC.x + v2.x, pC.y + v2.y);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawCleanLabels(sqA, sqB, sqC, tri) {
+            const centroid = (poly) => {
+                let sx = 0, sy = 0;
+                for (const p of poly) {
+                    sx += p.x;
+                    sy += p.y;
+                }
+                return { x: sx / poly.length, y: sy / poly.length };
+            };
+
+            const drawSquareTag = (pos, label, textColor) => {
+                ctx.save();
+                ctx.font = 'bold 16px "JetBrains Mono", monospace';
+                const textW = ctx.measureText(label).width;
+                const boxW = textW + 18;
+                const boxH = 28;
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                ctx.beginPath();
+                ctx.roundRect(pos.x - boxW / 2, pos.y - boxH / 2, boxW, boxH, 8);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(203, 213, 225, 0.9)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = textColor;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, pos.x, pos.y + 0.5);
+                ctx.restore();
+            };
+
+            drawSquareTag(centroid(sqA), 'a²', '#065f46');
+            drawSquareTag(centroid(sqB), 'b²', '#92400e');
+            drawSquareTag(centroid(sqC), 'c²', '#075985');
+
+            // Label sisi segitiga (a, b, c)
+            const midAC = { x: (tri[0].x + tri[2].x) / 2, y: (tri[0].y + tri[2].y) / 2 };
+            const midBC = { x: (tri[1].x + tri[2].x) / 2, y: (tri[1].y + tri[2].y) / 2 };
+            const midAB = { x: (tri[0].x + tri[1].x) / 2, y: (tri[0].y + tri[1].y) / 2 };
+
+            const drawSideCircle = (pt, letter) => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(letter, pt.x, pt.y + 0.5);
+                ctx.restore();
+            };
+
+            drawSideCircle(midAC, 'a');
+            drawSideCircle(midBC, 'b');
+            drawSideCircle(midAB, 'c');
+        }
+
+        // --- Pembaruan Status & UI ---
+        function updateUI() {
+            const areaA = state.a * state.a;
+            const areaB = state.b * state.b;
+            const areaC = areaA + areaB;
+
+            const dispAngle = Math.round(((state.angleDeg % 360) + 360) % 360);
+            angleSlider.value = dispAngle;
+            angleValue.textContent = `${dispAngle}°`;
+            angleReadoutTop.textContent = `${dispAngle}°`;
+
+            sideAValue.textContent = state.a.toFixed(1);
+            sideBValue.textContent = state.b.toFixed(1);
+
+            const ratioC = state.volC / areaC;
+            const ratioAB = (state.volA + state.volB) / areaC;
+            const isFlowing = (Math.abs(state.flowAtoC) + Math.abs(state.flowBtoC)) > 0.08;
+
+            if (isFlowing) {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 transition-all';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>Air Sedang Mengalir...`;
+            } else if (ratioC > 0.985) {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terbukti! Rongga c² Terisi Penuh`;
+                quickFlipLabel.textContent = 'Balikkan ke a² & b²';
+            } else if (ratioAB > 0.985) {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200 transition-all';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-500"></span>Posisi Awal (a² &amp; b² Penuh)`;
+                quickFlipLabel.textContent = 'Tuang ke c² (180°)';
+            } else {
+                statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 transition-all';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span>Roda Miring (${dispAngle}°)`;
+            }
+        }
+
+        // --- Loop Animasi Utama ---
+        let lastTimestamp = performance.now();
+
+        function animate(now) {
+            const rawDt = (now - lastTimestamp) / 1000;
+            lastTimestamp = now;
+            const dt = Math.min(0.05, Math.max(0.005, rawDt));
+
+            const prevAngle = state.angleDeg;
+
+            // 1. Rotasi otomatis menuju sudut target atau momentum inersia setelah dilepas
+            if (state.isAutoRotating && state.targetAngleDeg !== null) {
+                const diff = state.targetAngleDeg - state.angleDeg;
+                if (Math.abs(diff) < 0.35) {
+                    state.angleDeg = ((state.targetAngleDeg % 360) + 360) % 360;
+                    state.isAutoRotating = false;
+                    state.targetAngleDeg = null;
+                    state.angularVel = 0;
+                } else {
+                    state.angleDeg += diff * 0.065;
+                }
+            } else if (!state.isDragging && Math.abs(state.angularVel) > 0.02) {
+                state.angleDeg = ((state.angleDeg + state.angularVel) % 360 + 360) % 360;
+                state.angularVel *= 0.92; // Redaman gesekan poros roda
+            }
+
+            // 2. Hitung percepatan sudut untuk goyangan gelombang air (sloshing)
+            let deltaAngle = state.angleDeg - prevAngle;
+            if (deltaAngle > 180) deltaAngle -= 360;
+            if (deltaAngle < -180) deltaAngle += 360;
+            const currentAngVel = deltaAngle / dt;
+
+            // Gaya inersia air melawan perubahan rotasi roda (persamaan pendulum teredam)
+            const sloshForce = -currentAngVel * 0.00045;
+            const springK = 28.0;
+            const damping = 4.2;
+            const sloshAcc = sloshForce - springK * state.sloshAngle - damping * state.sloshVel;
+            state.sloshVel += sloshAcc * dt;
+            state.sloshAngle += state.sloshVel * dt;
+            state.sloshAngle = Math.max(-0.28, Math.min(0.28, state.sloshAngle));
+
+            state.ripplePhase += dt * 7.5;
+
+            // 3. Jalankan sub-step fisika fluida hidrostatis agar stabil & akurat
+            const subSteps = 4;
+            for (let s = 0; s < subSteps; s++) {
+                stepFluidPhysics(dt / subSteps);
+            }
+
+            // 4. Render kanvas & perbarui UI
+            drawSimulation();
+            updateUI();
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- Event Listeners Kontrol ---
+
+        function rotateToTarget(targetDeg) {
+            const currentNorm = ((state.angleDeg % 360) + 360) % 360;
+            let diff = targetDeg - currentNorm;
+            if (diff > 180) diff -= 360;
+            if (diff < -180) diff += 360;
+            // Jika tepat berlawanan 180°, putar searah jarum jam agar konsisten
+            if (Math.abs(Math.abs(diff) - 180) < 1) diff = 180;
+
+            state.targetAngleDeg = state.angleDeg + diff;
+            state.isAutoRotating = true;
+            state.angularVel = 0;
+        }
+
+        pourToCBtn.addEventListener('click', () => {
+            rotateToTarget(180);
+            flipIcon.classList.add('rotate-180');
+        });
+
+        pourToABBtn.addEventListener('click', () => {
+            rotateToTarget(0);
+            flipIcon.classList.remove('rotate-180');
+        });
+
+        quickFlipBtn.addEventListener('click', () => {
+            const currentNorm = ((state.angleDeg % 360) + 360) % 360;
+            if (Math.abs(currentNorm - 180) < 45) {
+                rotateToTarget(0);
+                flipIcon.classList.remove('rotate-180');
+            } else {
+                rotateToTarget(180);
+                flipIcon.classList.add('rotate-180');
+            }
+        });
+
+        angleSlider.addEventListener('input', (e) => {
+            state.isAutoRotating = false;
+            state.targetAngleDeg = null;
+            state.angularVel = 0;
+            state.angleDeg = parseFloat(e.target.value);
+        });
+
+        function applyTriangleDimensions(newA, newB) {
+            const oldTotal = state.a * state.a + state.b * state.b;
+            const ratioC = oldTotal > 0 ? state.volC / oldTotal : 0;
+
+            state.a = newA;
+            state.b = newB;
+            const newAreaA = newA * newA;
+            const newAreaB = newB * newB;
+            const newTotal = newAreaA + newAreaB;
+
+            // Pertahankan proporsi pengisian air saat ukuran segitiga diubah
+            state.volC = newTotal * ratioC;
+            const remAB = newTotal - state.volC;
+            state.volA = remAB * (newAreaA / newTotal);
+            state.volB = remAB * (newAreaB / newTotal);
+            state.bubbles = [];
+        }
+
+        sideASlider.addEventListener('input', (e) => {
+            applyTriangleDimensions(parseFloat(e.target.value), state.b);
+        });
+
+        sideBSlider.addEventListener('input', (e) => {
+            applyTriangleDimensions(state.a, parseFloat(e.target.value));
+        });
+
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newA = parseFloat(btn.dataset.a);
+                const newB = parseFloat(btn.dataset.b);
+                sideASlider.value = newA;
+                sideBSlider.value = newB;
+                applyTriangleDimensions(newA, newB);
+            });
+        });
+
+        resetBtn.addEventListener('click', () => {
+            state.a = 3.0;
+            state.b = 4.0;
+            sideASlider.value = 3.0;
+            sideBSlider.value = 4.0;
+            state.isAutoRotating = false;
+            state.targetAngleDeg = null;
+            state.angularVel = 0;
+            state.angleDeg = 0;
+            state.volA = 9.0;
+            state.volB = 16.0;
+            state.volC = 0.0;
+            state.flowAtoC = 0;
+            state.flowBtoC = 0;
+            state.sloshAngle = 0;
+            state.sloshVel = 0;
+            state.bubbles = [];
+            flipIcon.classList.remove('rotate-180');
+        });
+
+        // --- Interaksi Putar Langsung di Canvas (Mouse & Touch Drag dengan Momentum) ---
+        function getPointerAngle(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            state.isDragging = true;
+            state.isAutoRotating = false;
+            state.targetAngleDeg = null;
+            state.angularVel = 0;
+            state.dragStartAngle = getPointerAngle(e.clientX, e.clientY);
+            state.initialAngleOnDrag = state.angleDeg;
+            state.lastDragAngle = state.angleDeg;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!state.isDragging) return;
+            const currentPointerAngle = getPointerAngle(e.clientX, e.clientY);
+            const delta = currentPointerAngle - state.dragStartAngle;
+            const nextAngle = ((state.initialAngleOnDrag + delta) % 360 + 360) % 360;
+
+            let vel = nextAngle - state.lastDragAngle;
+            if (vel > 180) vel -= 360;
+            if (vel < -180) vel += 360;
+            state.angularVel = vel * 0.6;
+
+            state.angleDeg = nextAngle;
+            state.lastDragAngle = nextAngle;
+        });
+
+        window.addEventListener('mouseup', () => {
+            state.isDragging = false;
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                state.isDragging = true;
+                state.isAutoRotating = false;
+                state.targetAngleDeg = null;
+                state.angularVel = 0;
+                state.dragStartAngle = getPointerAngle(e.touches[0].clientX, e.touches[0].clientY);
+                state.initialAngleOnDrag = state.angleDeg;
+                state.lastDragAngle = state.angleDeg;
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!state.isDragging || e.touches.length !== 1) return;
+            const currentPointerAngle = getPointerAngle(e.touches[0].clientX, e.touches[0].clientY);
+            const delta = currentPointerAngle - state.dragStartAngle;
+            const nextAngle = ((state.initialAngleOnDrag + delta) % 360 + 360) % 360;
+
+            let vel = nextAngle - state.lastDragAngle;
+            if (vel > 180) vel -= 360;
+            if (vel < -180) vel += 360;
+            state.angularVel = vel * 0.6;
+
+            state.angleDeg = nextAngle;
+            state.lastDragAngle = nextAngle;
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => {
+            state.isDragging = false;
+        });
+
+        // Mulai simulasi saat halaman dimuat
+        window.onload = function () {
+            resizeCanvas();
+            lastTimestamp = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
